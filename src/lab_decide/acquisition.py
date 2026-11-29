@@ -29,6 +29,7 @@ VALID_CAMPAIGN_METHODS: tuple[str, ...] = (
     "unconstrained_conformal_ucb",
     "tr_conformal_ucb",
     "tr_conformal_ei",
+    "tr_plate_qei",
     "gp_ei",
     "lightgbm_cqr_ucb",
     "lightgbm_cqr_tr_ucb",
@@ -248,10 +249,9 @@ def _norm_pdf(z: np.ndarray) -> np.ndarray:
 
 
 def _norm_cdf(z: np.ndarray) -> np.ndarray:
-    return np.asarray(
-        [0.5 * (1.0 + math.erf(float(val) / math.sqrt(2.0))) for val in z],
-        dtype=np.float64,
-    )
+    from scipy.special import ndtr
+
+    return np.asarray(ndtr(z), dtype=np.float64)
 
 
 def _gaussian_expected_improvement(
@@ -307,6 +307,17 @@ class TrustRegionAdvisor:
         upper_rad_u = np.maximum(hi_u - pred_u, 0.0)
         lower_rad_u = np.maximum(pred_u - lo_u, 0.0)
 
+        if mode == "plate_qei":
+            from lab_decide.batch_qei import BatchPlateAdvisor
+
+            plate_props = BatchPlateAdvisor(self.model).propose_plate(
+                X_pool,
+                batch_size=batch_size,
+                maximize=maximize,
+                best_y=best_y,
+            )
+            return [p.to_acquisition_proposal() for p in plate_props]
+
         if mode == "safe_expand":
             chosen = select_diverse_boundary_batch(
                 self.model,
@@ -355,7 +366,7 @@ class TrustRegionAdvisor:
             unclipped_util = _gaussian_expected_improvement(pred_u, sigma_u, best_y=ref, maximize=maximize)
         else:
             raise ValueError(
-                f"Unknown acquisition mode {mode!r}; expected 'conformal_ucb', 'conformal_ei', or 'safe_expand'"
+                f"Unknown acquisition mode {mode!r}; expected 'conformal_ucb', 'conformal_ei', 'plate_qei', or 'safe_expand'"
             )
 
         inside_idx = np.where(trusted)[0]
@@ -618,6 +629,23 @@ def run_sequential_bo_campaign(
                 best_y=cur_best_obs,
             )
             take_pos = np.asarray([p.pool_index for p in props], dtype=int)
+        elif method == "tr_plate_qei":
+            from lab_decide.batch_qei import BatchPlateAdvisor
+
+            cur_best_obs = float(np.max(y[cur_tr]) if maximize else np.min(y[cur_tr]))
+            plate_adv = BatchPlateAdvisor(
+                advisor,
+                X_train=X[cur_tr],
+                y_train=y[cur_tr],
+                seed=seed * 101 + r,
+            )
+            plate_props = plate_adv.propose_plate(
+                X_p,
+                batch_size=n_take,
+                maximize=maximize,
+                best_y=cur_best_obs,
+            )
+            take_pos = np.asarray([p.pool_index for p in plate_props], dtype=int)
         elif method == "gp_ei":
             take_pos = _propose_gp_ei_batch(
                 X[cur_tr],

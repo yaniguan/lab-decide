@@ -40,6 +40,7 @@ VALID_DISTANCE_METRICS: tuple[str, ...] = (
     "mahalanobis",
     "ensemble_mahalanobis",
     "tanimoto_mahalanobis",
+    "tanimoto",
 )
 
 
@@ -583,11 +584,13 @@ def _make_tree_regressor(n_samples: int, seed: int) -> Any:
     except ImportError:
         return HistGradientBoostingRegressor(
             loss="squared_error",
-            max_iter=200,
-            learning_rate=0.05,
+            max_iter=260,
+            learning_rate=0.045,
             max_leaf_nodes=31,
             min_samples_leaf=min_child,
-            l2_regularization=1.0,
+            max_features=0.35,
+            max_bins=63,
+            l2_regularization=1.2,
             random_state=int(seed),
         )
 
@@ -814,40 +817,67 @@ class ResidualQuantileBandModel:
         return pred + self.sign * half_band
 
 
+def _fast_euclidean_knn_mean(
+    Z_query: np.ndarray,
+    Z_ref: np.ndarray,
+    *,
+    k_eff: int,
+    block_size: int = 2048,
+) -> np.ndarray:
+    """Vectorized BLAS Gram Euclidean `k`-NN mean distance avoiding high-dim BallTree overhead."""
+    n_q = Z_query.shape[0]
+    n_r = Z_ref.shape[0]
+    if n_q == 0:
+        return np.zeros(0, dtype=np.float64)
+    k_use = min(int(k_eff), n_r)
+    R = np.ascontiguousarray(Z_ref, dtype=np.float64)
+    r_sq = np.sum(R * R, axis=1, keepdims=True).T
+    out = np.empty(n_q, dtype=np.float64)
+    step = max(64, int(block_size))
+    for i0 in range(0, n_q, step):
+        i1 = min(i0 + step, n_q)
+        Q = np.ascontiguousarray(Z_query[i0:i1], dtype=np.float64)
+        q_sq = np.sum(Q * Q, axis=1, keepdims=True)
+        d2 = np.maximum(q_sq + r_sq - 2.0 * (Q @ R.T), 0.0)
+        if k_use >= n_r:
+            diff_all = Q[:, None, :] - R[None, :, :]
+            part_d2 = np.sum(diff_all * diff_all, axis=2)
+        else:
+            idx_part = np.argpartition(d2, k_use - 1, axis=1)[:, :k_use]
+            # Compute exact ||Q - R||_2 on the top-k candidate pairs to eliminate Gram cancellation
+            diff_top = Q[:, None, :] - R[idx_part]
+            part_d2 = np.sum(diff_top * diff_top, axis=2)
+        out[i0:i1] = np.mean(np.sqrt(part_d2), axis=1)
+    return out
+
+
 def _continuous_tanimoto_knn(
     Xf_query: np.ndarray,
     Xf_ref: np.ndarray,
     *,
     k_eff: int,
     exclude_self: bool = False,
+    ref_sq_norms: np.ndarray | None = None,
+    ref_is_binary: bool | None = None,
+    ref_f32: np.ndarray | None = None,
+    ref_popcounts: np.ndarray | None = None,
+    ref_packed: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Compute mean continuous Tanimoto (Ruzicka/Jaccard) kNN distance in `[0, 1]`."""
-    n_q = Xf_query.shape[0]
-    n_r = Xf_ref.shape[0]
-    if n_q == 0:
-        return np.zeros(0, dtype=np.float64)
-    if Xf_query.shape[1] == 0 or n_r == 0 or (exclude_self and n_r <= 1):
-        return np.zeros(n_q, dtype=np.float64)
+    """Compute mean Tanimoto (exact bit-packed/BLAS binary or Ruzicka L2) kNN distance in `[0, 1]`."""
+    from lab_decide.batch_qei import tanimoto_knn_distance
 
-    dot = Xf_query @ Xf_ref.T
-    n1 = np.sum(Xf_query ** 2, axis=1, keepdims=True)
-    n2 = np.sum(Xf_ref ** 2, axis=1, keepdims=True).T
-    denom = n1 + n2 - dot
-    # Two all-zero fingerprint vectors have Tanimoto distance 0.0
-    both_zero = (n1 <= _ZERO_VAR_TOL) & (n2 <= _ZERO_VAR_TOL)
-    tan_sim = np.where(both_zero, 1.0, dot / np.maximum(denom, 1e-8))
-    tan_dist = np.clip(1.0 - tan_sim, 0.0, 1.0)
-
-    if exclude_self:
-        k_loo = min(k_eff + 1, n_r)
-        part = np.partition(tan_dist, k_loo - 1, axis=1)[:, :k_loo]
-        # Drop the smallest (self-distance = 0) entry per row
-        row_max_drop = np.sort(part, axis=1)[:, 1:]
-        return np.asarray(row_max_drop.mean(axis=1), dtype=np.float64)
-
-    k_use = min(k_eff, n_r)
-    part = np.partition(tan_dist, k_use - 1, axis=1)[:, :k_use]
-    return np.asarray(part.mean(axis=1), dtype=np.float64)
+    return tanimoto_knn_distance(
+        Xf_query,
+        Xf_ref,
+        k=k_eff,
+        exclude_self=exclude_self,
+        backend="auto",
+        ref_sq_norms=ref_sq_norms,
+        ref_is_binary=ref_is_binary,
+        ref_f32=ref_f32,
+        ref_popcounts=ref_popcounts,
+        ref_packed=ref_packed,
+    )
 
 
 @dataclass
@@ -881,6 +911,7 @@ class ConformalTrustModel:
     knn_norm_scale: float = 1.0
     spread_norm_scale: float = 1.0
     tanimoto_ref_fp: np.ndarray | None = None
+    tanimoto_fp_cols: np.ndarray | None = None
     tanimoto_norm_scale: float = 1.0
     n_input_features: int | None = None
     gate_n_features: int | None = None
@@ -941,8 +972,43 @@ class ConformalTrustModel:
             return np.std(ens_preds, axis=0)
         return np.zeros(arr2d.shape[0], dtype=np.float64)
 
+    def _get_tanimoto_ref_cache(self) -> dict[str, Any]:
+        cache = self.__dict__.get("_tanimoto_fast_cache")
+        if cache is not None:
+            return cache
+        from lab_decide.batch_qei import is_binary_fingerprint_matrix, pack_binary_fingerprints
+
+        ref = self.tanimoto_ref_fp
+        if ref is None or ref.shape[1] == 0:
+            cache = {"is_bin": False, "f32": None, "pop": None, "packed": None, "sq": None}
+        elif is_binary_fingerprint_matrix(ref):
+            packed, pop = pack_binary_fingerprints(ref)
+            cache = {
+                "is_bin": True,
+                "f32": np.ascontiguousarray(ref, dtype=np.float32),
+                "pop": pop,
+                "packed": packed,
+                "sq": pop.astype(np.float64),
+            }
+        else:
+            ref_c = np.ascontiguousarray(ref, dtype=np.float64)
+            cache = {
+                "is_bin": False,
+                "f32": None,
+                "pop": None,
+                "packed": None,
+                "sq": np.sum(ref_c * ref_c, axis=1),
+            }
+        self.__dict__["_tanimoto_fast_cache"] = cache
+        return cache
+
+    def __getstate__(self) -> dict[str, Any]:
+        state = dict(self.__dict__)
+        state.pop("_tanimoto_fast_cache", None)
+        return state
+
     def distance(self, X: np.ndarray | Sequence[float]) -> np.ndarray:
-        """Compute applicability-domain distance (Euclidean, Mahalanobis, ensemble, or Tanimoto-ensemble)."""
+        """Compute applicability-domain distance (Euclidean, Mahalanobis, Tanimoto, or hybrid ensemble)."""
         raw_arr = np.asarray(X, dtype=np.float64)
         g_dim = int(self.gate_n_features) if self.gate_n_features is not None else int(self.scaler_mean.size)
         if (
@@ -956,8 +1022,33 @@ class ConformalTrustModel:
         if arr2d.shape[0] == 0:
             return np.zeros(0, dtype=np.float64)
 
-        d_knn, _ = self.nn.kneighbors(self.transform_features(arr2d))
-        knn_mean = np.asarray(d_knn.mean(axis=1), dtype=np.float64)
+        if self.distance_metric == "tanimoto":
+            if self.tanimoto_ref_fp is None or self.tanimoto_ref_fp.shape[1] == 0:
+                return np.zeros(arr2d.shape[0], dtype=np.float64)
+            if self.tanimoto_fp_cols is not None:
+                q_fp = arr2d[:, self.tanimoto_fp_cols]
+            else:
+                fp_start = arr2d.shape[1] - self.tanimoto_ref_fp.shape[1]
+                q_fp = arr2d[:, fp_start:]
+            tcache = self._get_tanimoto_ref_cache()
+            return _continuous_tanimoto_knn(
+                q_fp,
+                self.tanimoto_ref_fp,
+                k_eff=self.k_eff,
+                exclude_self=False,
+                ref_sq_norms=tcache["sq"],
+                ref_is_binary=tcache["is_bin"],
+                ref_f32=tcache["f32"],
+                ref_popcounts=tcache["pop"],
+                ref_packed=tcache["packed"],
+            )
+
+        Z_q = self.transform_features(arr2d)
+        if Z_q.shape[1] >= 24 and Z_q.shape[0] >= 16 and hasattr(self.nn, "_fit_X"):
+            knn_mean = _fast_euclidean_knn_mean(Z_q, np.asarray(self.nn._fit_X, dtype=np.float64), k_eff=self.k_eff)
+        else:
+            d_knn, _ = self.nn.kneighbors(Z_q)
+            knn_mean = np.asarray(d_knn.mean(axis=1), dtype=np.float64)
 
         if self.distance_metric == "ensemble_mahalanobis":
             spread = self._epistemic_spread_vec(arr2d)
@@ -971,11 +1062,17 @@ class ConformalTrustModel:
             sp_part = spread / max(float(self.spread_norm_scale), 1e-8)
             if self.tanimoto_ref_fp is not None and self.tanimoto_ref_fp.shape[1] > 0:
                 fp_start = arr2d.shape[1] - self.tanimoto_ref_fp.shape[1]
+                tcache = self._get_tanimoto_ref_cache()
                 kt = _continuous_tanimoto_knn(
                     arr2d[:, fp_start:],
                     self.tanimoto_ref_fp,
                     k_eff=self.k_eff,
                     exclude_self=False,
+                    ref_sq_norms=tcache["sq"],
+                    ref_is_binary=tcache["is_bin"],
+                    ref_f32=tcache["f32"],
+                    ref_popcounts=tcache["pop"],
+                    ref_packed=tcache["packed"],
                 )
                 kt_part = kt / max(float(self.tanimoto_norm_scale), 1e-8)
                 return 0.12 * kd_part + 0.23 * kt_part + 0.65 * sp_part
@@ -1373,7 +1470,7 @@ def fit_and_calibrate(
         eff_gate_dim = int(gate_n_features)
         if not (1 <= eff_gate_dim <= total_dim):
             raise ValueError(f"gate_n_features={gate_n_features} must lie in [1, {total_dim}]")
-    elif distance_metric == "tanimoto_mahalanobis" and is_rdkit_morgan_full:
+    elif distance_metric in ("tanimoto_mahalanobis", "tanimoto") and is_rdkit_morgan_full:
         _, eff_gate_dim = _infer_molecular_block_layout(total_dim)
     else:
         eff_gate_dim = total_dim
@@ -1391,6 +1488,11 @@ def fit_and_calibrate(
         scale_vec = np.where(~raw_const, np.maximum(raw_std, 0.25), _CONST_OOD_SCALE)
         const_mask = np.zeros_like(raw_const, dtype=bool)
         const_mask[: min(6, eff_gate_dim)] = raw_const[: min(6, eff_gate_dim)]
+    elif distance_metric == "tanimoto":
+        scale_vec = np.where(~raw_const, np.maximum(raw_std, _MIN_NONZERO_STD_FLOOR), _CONST_OOD_SCALE)
+        const_mask = np.zeros_like(raw_const, dtype=bool)
+        if is_rdkit_morgan_full:
+            const_mask[: min(6, eff_gate_dim)] = raw_const[: min(6, eff_gate_dim)]
     elif is_rdkit_morgan_full and gate_n_features is None:
         scale_vec = np.where(~raw_const, np.maximum(raw_std, _MIN_NONZERO_STD_FLOOR), _CONST_OOD_SCALE)
         const_mask = np.zeros_like(raw_const, dtype=bool)
@@ -1413,6 +1515,7 @@ def fit_and_calibrate(
     whitening_mat: np.ndarray | None = None
     ens_models: list[Any] | None = None
     tanimoto_ref_fp: np.ndarray | None = None
+    tanimoto_fp_cols: np.ndarray | None = None
     knn_norm_scale = 1.0
     spread_norm_scale = 1.0
     tanimoto_norm_scale = 1.0
@@ -1429,7 +1532,39 @@ def fit_and_calibrate(
         X_cal_trans = Z_cal_std * f_weights
 
     nn = NearestNeighbors(n_neighbors=k_eff).fit(X_tr_trans)
-    d_cal_knn = np.asarray(nn.kneighbors(X_cal_trans)[0].mean(axis=1), dtype=np.float64)
+    if distance_metric == "tanimoto":
+        from lab_decide.batch_qei import is_binary_fingerprint_matrix
+
+        if is_rdkit_morgan_full and total_dim > eff_gate_dim:
+            tanimoto_ref_fp = np.array(X_tr_2d[:, eff_gate_dim:], dtype=np.float64, copy=True)
+            cal_fp = X_cal_2d[:, eff_gate_dim:]
+        elif is_binary_fingerprint_matrix(X_tr_2d) and is_binary_fingerprint_matrix(X_cal_2d):
+            tanimoto_ref_fp = np.array(X_tr_2d, dtype=np.float64, copy=True)
+            cal_fp = X_cal_2d
+        else:
+            # Extract binary {0, 1} fingerprint/indicator columns when mixed with unscaled continuous descriptors
+            bin_col_mask = np.all((np.abs(X_tr_2d) <= 1e-12) | (np.abs(X_tr_2d - 1.0) <= 1e-12), axis=0) & np.all(
+                (np.abs(X_cal_2d) <= 1e-12) | (np.abs(X_cal_2d - 1.0) <= 1e-12), axis=0
+            )
+            if int(np.sum(bin_col_mask)) >= 16:
+                tanimoto_fp_cols = np.where(bin_col_mask)[0]
+                tanimoto_ref_fp = np.array(X_tr_2d[:, tanimoto_fp_cols], dtype=np.float64, copy=True)
+                cal_fp = X_cal_2d[:, tanimoto_fp_cols]
+            else:
+                tanimoto_ref_fp = np.array(X_tr_2d, dtype=np.float64, copy=True)
+                cal_fp = X_cal_2d
+        d_cal_knn = np.zeros(X_cal_2d.shape[0], dtype=np.float64)
+        d_cal = _continuous_tanimoto_knn(
+            cal_fp,
+            tanimoto_ref_fp,
+            k_eff=k_eff,
+            exclude_self=False,
+        )
+    else:
+        if X_cal_trans.shape[1] >= 24 and X_cal_trans.shape[0] >= 16:
+            d_cal_knn = _fast_euclidean_knn_mean(X_cal_trans, X_tr_trans, k_eff=k_eff)
+        else:
+            d_cal_knn = np.asarray(nn.kneighbors(X_cal_trans)[0].mean(axis=1), dtype=np.float64)
 
     if distance_metric in ("ensemble_mahalanobis", "tanimoto_mahalanobis"):
         n_tr = int(X_tr_2d.shape[0])
@@ -1492,7 +1627,7 @@ def fit_and_calibrate(
                 d_cal = 0.12 * kd_part + 0.23 * kt_part + 0.65 * sp_part
             else:
                 d_cal = 0.50 * kd_part + 0.50 * sp_part
-    else:
+    elif distance_metric != "tanimoto":
         d_cal = d_cal_knn
 
     cal_const_viol = (
@@ -1640,6 +1775,7 @@ def fit_and_calibrate(
         knn_norm_scale=knn_norm_scale,
         spread_norm_scale=spread_norm_scale,
         tanimoto_ref_fp=tanimoto_ref_fp,
+        tanimoto_fp_cols=tanimoto_fp_cols,
         tanimoto_norm_scale=tanimoto_norm_scale,
         n_input_features=total_dim,
         gate_n_features=stored_gate_n,

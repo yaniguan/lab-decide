@@ -1,0 +1,3217 @@
+{
+  "schema_version": "lab-decide-r13-squeeze/v1",
+  "round": "R13",
+  "data_source": "real_csv",
+  "elapsed_seconds": 288.018,
+  "hardware": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD",
+    "python_version": "3.13.13",
+    "numpy_version": "2.4.6",
+    "cpu_count": 16
+  },
+  "tanimoto_conformal_gate_latency": {
+    "pool_dataset": "aqsoldb_real_morgan1024",
+    "n_reference_train": 1000,
+    "n_calibration": 500,
+    "n_pool_candidates": 5500,
+    "fingerprint_bits": 1024,
+    "k_neighbors": 5,
+    "trust_pct": 80.0,
+    "calibrated_threshold": 0.718888,
+    "trusted_fraction": 0.656545,
+    "memory_footprint_bytes": {
+      "float64_pool": 45056000,
+      "bitpacked_uint8_pool": 704000,
+      "compression_ratio_vs_float64_x": 64.0
+    },
+    "before_per_molecule_loop": {
+      "latency_ms": 5343.683,
+      "candidates_per_sec": 1029.3
+    },
+    "before_sklearn_jaccard_knn": {
+      "latency_ms": 4996.327,
+      "candidates_per_sec": 1100.8
+    },
+    "after_bitpacked_blas_gate": {
+      "latency_ms": 70.897,
+      "candidates_per_sec": 77577.3,
+      "speedup_vs_loop_x": 75.37,
+      "speedup_vs_sklearn_jaccard_x": 70.47
+    },
+    "after_prepacked_u8_blas_gate": {
+      "latency_ms": 101.82,
+      "candidates_per_sec": 54016.9,
+      "speedup_vs_loop_x": 52.48,
+      "speedup_vs_sklearn_jaccard_x": 49.07
+    },
+    "after_bitpacked_u8_lut_popcount_gate": {
+      "latency_ms": 1607.053,
+      "candidates_per_sec": 3422.4,
+      "speedup_vs_loop_x": 3.33,
+      "max_abs_distance_diff": 2.220446049250313e-16
+    },
+    "after_pytorch_tensor_gate": {
+      "available": true,
+      "torch_version": "2.15.0+cpu",
+      "device": "cpu",
+      "latency_ms": 73.415,
+      "candidates_per_sec": 74916.2,
+      "speedup_vs_loop_x": 72.79,
+      "max_abs_distance_diff": 2.220446049250313e-16,
+      "exact_gate_parity_pct": 100.0
+    },
+    "speedup_vs_per_molecule_loop_x": 75.37,
+    "speedup_vs_sklearn_jaccard_x": 70.47,
+    "max_abs_distance_diff": 2.220446049250313e-16,
+    "exact_gate_decision_parity_pct": 100.0
+  },
+  "parallel_plate_b8_campaigns": {
+    "n_seeds": 10,
+    "rounds": 6,
+    "batch_size": 8,
+    "datasets": [
+      {
+        "dataset_id": "esol_delaney",
+        "target_unit": "log10(mol/L)",
+        "data_source": "real_csv",
+        "encoding": "descriptors_plus_morgan1024_binary",
+        "distance_metric": "tanimoto",
+        "surrogate": "hist_gbdt",
+        "split_fractions": [
+          0.06,
+          0.74,
+          0.1,
+          0.1
+        ],
+        "n_clean": 1123,
+        "n_seeds": 10,
+        "rounds": 6,
+        "batch_size": 8,
+        "top1pct_threshold": 1.0068,
+        "top3pct_threshold": 0.5134,
+        "methods": {
+          "random": {
+            "method": "random",
+            "round1_best_so_far": {
+              "mean": -0.7166,
+              "sd": 1.017976
+            },
+            "final_best_so_far": {
+              "mean": 0.8857,
+              "sd": 0.284778
+            },
+            "final_simple_regret": {
+              "mean": 0.6047,
+              "sd": 0.332654
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 0.246683,
+              "sd": 0.465843
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 0.6,
+              "sd": 0.699206
+            },
+            "final_cumulative_top_hits": {
+              "mean": 1.6,
+              "sd": 0.843274
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.915618,
+              "sd": 0.006639
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.185417,
+              "sd": 0.048561
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": -0.7166,
+                  "sd": 1.017976
+                },
+                "simple_regret": {
+                  "mean": 2.207,
+                  "sd": 0.911343
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.1,
+                  "sd": 0.316228
+                },
+                "cumulative_top_hits": {
+                  "mean": 0.1,
+                  "sd": 0.316228
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.909838,
+                  "sd": 0.034846
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.1875,
+                  "sd": 0.10623
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": -0.0201,
+                  "sd": 0.684131
+                },
+                "simple_regret": {
+                  "mean": 1.5105,
+                  "sd": 0.672329
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.1,
+                  "sd": 0.316228
+                },
+                "cumulative_top_hits": {
+                  "mean": 0.3,
+                  "sd": 0.674949
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.935779,
+                  "sd": 0.013421
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.19375,
+                  "sd": 0.074826
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 0.1995,
+                  "sd": 0.629241
+                },
+                "simple_regret": {
+                  "mean": 1.2909,
+                  "sd": 0.59291
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.1,
+                  "sd": 0.316228
+                },
+                "cumulative_top_hits": {
+                  "mean": 0.5,
+                  "sd": 0.707107
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.91589,
+                  "sd": 0.013108
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.2,
+                  "sd": 0.058267
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 0.4488,
+                  "sd": 0.603237
+                },
+                "simple_regret": {
+                  "mean": 1.0416,
+                  "sd": 0.560189
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.3,
+                  "sd": 0.674949
+                },
+                "cumulative_top_hits": {
+                  "mean": 1.0,
+                  "sd": 1.154701
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.911163,
+                  "sd": 0.02426
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.196875,
+                  "sd": 0.064297
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 0.6828,
+                  "sd": 0.439433
+                },
+                "simple_regret": {
+                  "mean": 0.8076,
+                  "sd": 0.310525
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.4,
+                  "sd": 0.699206
+                },
+                "cumulative_top_hits": {
+                  "mean": 1.2,
+                  "sd": 1.032796
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.903104,
+                  "sd": 0.016372
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.1775,
+                  "sd": 0.043221
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 0.8857,
+                  "sd": 0.284778
+                },
+                "simple_regret": {
+                  "mean": 0.6047,
+                  "sd": 0.332654
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.6,
+                  "sd": 0.699206
+                },
+                "cumulative_top_hits": {
+                  "mean": 1.6,
+                  "sd": 0.843274
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.917936,
+                  "sd": 0.020401
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.185417,
+                  "sd": 0.048561
+                }
+              }
+            ]
+          },
+          "greedy": {
+            "method": "greedy",
+            "round1_best_so_far": {
+              "mean": 1.346,
+              "sd": 0.219251
+            },
+            "final_best_so_far": {
+              "mean": 1.487,
+              "sd": 0.196075
+            },
+            "final_simple_regret": {
+              "mean": 0.0034,
+              "sd": 0.010752
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 1.443833,
+              "sd": 0.187436
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 7.2,
+              "sd": 1.619328
+            },
+            "final_cumulative_top_hits": {
+              "mean": 12.4,
+              "sd": 1.429841
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.857074,
+              "sd": 0.016089
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.225,
+              "sd": 0.046894
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": 1.346,
+                  "sd": 0.219251
+                },
+                "simple_regret": {
+                  "mean": 0.1444,
+                  "sd": 0.194463
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 1.5,
+                  "sd": 0.849837
+                },
+                "cumulative_top_hits": {
+                  "mean": 2.5,
+                  "sd": 1.080123
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.835454,
+                  "sd": 0.073121
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.275,
+                  "sd": 0.153659
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": 1.416,
+                  "sd": 0.22162
+                },
+                "simple_regret": {
+                  "mean": 0.0744,
+                  "sd": 0.157869
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.7,
+                  "sd": 1.702939
+                },
+                "cumulative_top_hits": {
+                  "mean": 4.8,
+                  "sd": 2.347576
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.854658,
+                  "sd": 0.035573
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.2375,
+                  "sd": 0.124304
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 1.44,
+                  "sd": 0.225438
+                },
+                "simple_regret": {
+                  "mean": 0.0504,
+                  "sd": 0.147819
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 3.8,
+                  "sd": 1.549193
+                },
+                "cumulative_top_hits": {
+                  "mean": 6.6,
+                  "sd": 1.95505
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.890471,
+                  "sd": 0.036032
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.266667,
+                  "sd": 0.08146
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 1.487,
+                  "sd": 0.196075
+                },
+                "simple_regret": {
+                  "mean": 0.0034,
+                  "sd": 0.010752
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 5.0,
+                  "sd": 1.632993
+                },
+                "cumulative_top_hits": {
+                  "mean": 8.4,
+                  "sd": 1.95505
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.868853,
+                  "sd": 0.048876
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.265625,
+                  "sd": 0.096881
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 1.487,
+                  "sd": 0.196075
+                },
+                "simple_regret": {
+                  "mean": 0.0034,
+                  "sd": 0.010752
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 6.2,
+                  "sd": 1.75119
+                },
+                "cumulative_top_hits": {
+                  "mean": 10.4,
+                  "sd": 1.505545
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.871343,
+                  "sd": 0.035561
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.25,
+                  "sd": 0.058926
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 1.487,
+                  "sd": 0.196075
+                },
+                "simple_regret": {
+                  "mean": 0.0034,
+                  "sd": 0.010752
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 7.2,
+                  "sd": 1.619328
+                },
+                "cumulative_top_hits": {
+                  "mean": 12.4,
+                  "sd": 1.429841
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.821665,
+                  "sd": 0.055408
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.225,
+                  "sd": 0.046894
+                }
+              }
+            ]
+          },
+          "tr_conformal_ei": {
+            "method": "tr_conformal_ei",
+            "round1_best_so_far": {
+              "mean": 1.1625,
+              "sd": 0.72396
+            },
+            "final_best_so_far": {
+              "mean": 1.384,
+              "sd": 0.25448
+            },
+            "final_simple_regret": {
+              "mean": 0.1064,
+              "sd": 0.191615
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 1.26275,
+              "sd": 0.472928
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 4.2,
+              "sd": 2.347576
+            },
+            "final_cumulative_top_hits": {
+              "mean": 8.8,
+              "sd": 3.88158
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.856314,
+              "sd": 0.021731
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.0,
+              "sd": 0.0
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": 1.1625,
+                  "sd": 0.72396
+                },
+                "simple_regret": {
+                  "mean": 0.3279,
+                  "sd": 0.703341
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 1.2,
+                  "sd": 1.135292
+                },
+                "cumulative_top_hits": {
+                  "mean": 2.5,
+                  "sd": 1.509231
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.801576,
+                  "sd": 0.062044
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": 1.1625,
+                  "sd": 0.72396
+                },
+                "simple_regret": {
+                  "mean": 0.3279,
+                  "sd": 0.703341
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 1.6,
+                  "sd": 1.712698
+                },
+                "cumulative_top_hits": {
+                  "mean": 3.7,
+                  "sd": 2.162817
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.855272,
+                  "sd": 0.071099
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 1.2585,
+                  "sd": 0.476947
+                },
+                "simple_regret": {
+                  "mean": 0.2319,
+                  "sd": 0.423006
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.4,
+                  "sd": 1.897367
+                },
+                "cumulative_top_hits": {
+                  "mean": 5.0,
+                  "sd": 2.94392
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.88216,
+                  "sd": 0.05124
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 1.3045,
+                  "sd": 0.388147
+                },
+                "simple_regret": {
+                  "mean": 0.1859,
+                  "sd": 0.304885
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 3.1,
+                  "sd": 2.424413
+                },
+                "cumulative_top_hits": {
+                  "mean": 6.4,
+                  "sd": 3.204164
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.888418,
+                  "sd": 0.024767
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 1.3045,
+                  "sd": 0.388147
+                },
+                "simple_regret": {
+                  "mean": 0.1859,
+                  "sd": 0.304885
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 3.7,
+                  "sd": 2.626785
+                },
+                "cumulative_top_hits": {
+                  "mean": 7.8,
+                  "sd": 3.938415
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.843209,
+                  "sd": 0.057094
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 1.384,
+                  "sd": 0.25448
+                },
+                "simple_regret": {
+                  "mean": 0.1064,
+                  "sd": 0.191615
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 4.2,
+                  "sd": 2.347576
+                },
+                "cumulative_top_hits": {
+                  "mean": 8.8,
+                  "sd": 3.88158
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.86725,
+                  "sd": 0.034054
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              }
+            ]
+          },
+          "tr_conformal_ucb": {
+            "method": "tr_conformal_ucb",
+            "round1_best_so_far": {
+              "mean": 1.3105,
+              "sd": 0.470581
+            },
+            "final_best_so_far": {
+              "mean": 1.477,
+              "sd": 0.218177
+            },
+            "final_simple_regret": {
+              "mean": 0.0134,
+              "sd": 0.03225
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 1.42625,
+              "sd": 0.272173
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 5.1,
+              "sd": 2.13177
+            },
+            "final_cumulative_top_hits": {
+              "mean": 9.7,
+              "sd": 4.083844
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.854772,
+              "sd": 0.022313
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.0,
+              "sd": 0.0
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": 1.3105,
+                  "sd": 0.470581
+                },
+                "simple_regret": {
+                  "mean": 0.1799,
+                  "sd": 0.403174
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 1.2,
+                  "sd": 1.135292
+                },
+                "cumulative_top_hits": {
+                  "mean": 2.6,
+                  "sd": 1.646545
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.812668,
+                  "sd": 0.048504
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": 1.38,
+                  "sd": 0.345672
+                },
+                "simple_regret": {
+                  "mean": 0.1104,
+                  "sd": 0.224345
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.0,
+                  "sd": 1.763834
+                },
+                "cumulative_top_hits": {
+                  "mean": 4.3,
+                  "sd": 2.110819
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.849867,
+                  "sd": 0.045057
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 1.436,
+                  "sd": 0.325651
+                },
+                "simple_regret": {
+                  "mean": 0.0544,
+                  "sd": 0.160438
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.8,
+                  "sd": 1.873796
+                },
+                "cumulative_top_hits": {
+                  "mean": 5.6,
+                  "sd": 2.366432
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.869007,
+                  "sd": 0.028405
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 1.477,
+                  "sd": 0.218177
+                },
+                "simple_regret": {
+                  "mean": 0.0134,
+                  "sd": 0.03225
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 4.0,
+                  "sd": 1.699673
+                },
+                "cumulative_top_hits": {
+                  "mean": 7.3,
+                  "sd": 2.945807
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.880766,
+                  "sd": 0.043585
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 1.477,
+                  "sd": 0.218177
+                },
+                "simple_regret": {
+                  "mean": 0.0134,
+                  "sd": 0.03225
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 4.5,
+                  "sd": 1.779513
+                },
+                "cumulative_top_hits": {
+                  "mean": 8.3,
+                  "sd": 3.233505
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.856596,
+                  "sd": 0.050869
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 1.477,
+                  "sd": 0.218177
+                },
+                "simple_regret": {
+                  "mean": 0.0134,
+                  "sd": 0.03225
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 5.1,
+                  "sd": 2.13177
+                },
+                "cumulative_top_hits": {
+                  "mean": 9.7,
+                  "sd": 4.083844
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.859726,
+                  "sd": 0.056796
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              }
+            ]
+          },
+          "tr_plate_qei": {
+            "method": "tr_plate_qei",
+            "round1_best_so_far": {
+              "mean": 1.486,
+              "sd": 0.198225
+            },
+            "final_best_so_far": {
+              "mean": 1.487,
+              "sd": 0.196075
+            },
+            "final_simple_regret": {
+              "mean": 0.0034,
+              "sd": 0.010752
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 1.486833,
+              "sd": 0.196432
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 5.8,
+              "sd": 1.619328
+            },
+            "final_cumulative_top_hits": {
+              "mean": 13.3,
+              "sd": 2.830391
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.893999,
+              "sd": 0.019368
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.0,
+              "sd": 0.0
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": 1.486,
+                  "sd": 0.198225
+                },
+                "simple_regret": {
+                  "mean": 0.0044,
+                  "sd": 0.013914
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.2,
+                  "sd": 0.918937
+                },
+                "cumulative_top_hits": {
+                  "mean": 4.2,
+                  "sd": 0.918937
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.872359,
+                  "sd": 0.037979
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": 1.487,
+                  "sd": 0.196075
+                },
+                "simple_regret": {
+                  "mean": 0.0034,
+                  "sd": 0.010752
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 3.2,
+                  "sd": 1.316561
+                },
+                "cumulative_top_hits": {
+                  "mean": 6.5,
+                  "sd": 1.840894
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.906441,
+                  "sd": 0.030779
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 1.487,
+                  "sd": 0.196075
+                },
+                "simple_regret": {
+                  "mean": 0.0034,
+                  "sd": 0.010752
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 3.9,
+                  "sd": 1.449138
+                },
+                "cumulative_top_hits": {
+                  "mean": 8.3,
+                  "sd": 2.213594
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.898385,
+                  "sd": 0.036645
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 1.487,
+                  "sd": 0.196075
+                },
+                "simple_regret": {
+                  "mean": 0.0034,
+                  "sd": 0.010752
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 5.1,
+                  "sd": 1.66333
+                },
+                "cumulative_top_hits": {
+                  "mean": 10.4,
+                  "sd": 2.796824
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.899142,
+                  "sd": 0.033236
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 1.487,
+                  "sd": 0.196075
+                },
+                "simple_regret": {
+                  "mean": 0.0034,
+                  "sd": 0.010752
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 5.5,
+                  "sd": 1.779513
+                },
+                "cumulative_top_hits": {
+                  "mean": 11.9,
+                  "sd": 2.469818
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.893536,
+                  "sd": 0.03858
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 1.487,
+                  "sd": 0.196075
+                },
+                "simple_regret": {
+                  "mean": 0.0034,
+                  "sd": 0.010752
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 5.8,
+                  "sd": 1.619328
+                },
+                "cumulative_top_hits": {
+                  "mean": 13.3,
+                  "sd": 2.830391
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.894131,
+                  "sd": 0.041314
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "dataset_id": "direct_arylation_shields",
+        "target_unit": "yield_pct",
+        "data_source": "real_csv",
+        "encoding": "onehot_morgan",
+        "distance_metric": "tanimoto",
+        "surrogate": "hist_gbdt",
+        "split_fractions": [
+          0.04,
+          0.8,
+          0.08,
+          0.08
+        ],
+        "n_clean": 1728,
+        "n_seeds": 10,
+        "rounds": 6,
+        "batch_size": 8,
+        "top1pct_threshold": 90.2712,
+        "top3pct_threshold": 82.4991,
+        "methods": {
+          "random": {
+            "method": "random",
+            "round1_best_so_far": {
+              "mean": 80.895,
+              "sd": 14.173587
+            },
+            "final_best_so_far": {
+              "mean": 90.6,
+              "sd": 3.805441
+            },
+            "final_simple_regret": {
+              "mean": 9.381,
+              "sd": 3.797974
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 87.306333,
+              "sd": 2.640011
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 0.7,
+              "sd": 0.823273
+            },
+            "final_cumulative_top_hits": {
+              "mean": 2.5,
+              "sd": 0.849837
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.516128,
+              "sd": 0.01379
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.197917,
+              "sd": 0.064587
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": 80.895,
+                  "sd": 14.173587
+                },
+                "simple_regret": {
+                  "mean": 19.086,
+                  "sd": 14.186034
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.1,
+                  "sd": 0.316228
+                },
+                "cumulative_top_hits": {
+                  "mean": 0.8,
+                  "sd": 0.632456
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.508803,
+                  "sd": 0.02416
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.1375,
+                  "sd": 0.124304
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": 85.566,
+                  "sd": 4.450424
+                },
+                "simple_regret": {
+                  "mean": 14.415,
+                  "sd": 4.467891
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.2,
+                  "sd": 0.632456
+                },
+                "cumulative_top_hits": {
+                  "mean": 1.1,
+                  "sd": 0.875595
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.515613,
+                  "sd": 0.039875
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.1875,
+                  "sd": 0.093169
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 87.712,
+                  "sd": 4.174105
+                },
+                "simple_regret": {
+                  "mean": 12.269,
+                  "sd": 4.181904
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.4,
+                  "sd": 0.699206
+                },
+                "cumulative_top_hits": {
+                  "mean": 1.5,
+                  "sd": 0.971825
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.519972,
+                  "sd": 0.027652
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.183333,
+                  "sd": 0.071362
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 88.999,
+                  "sd": 2.610528
+                },
+                "simple_regret": {
+                  "mean": 10.982,
+                  "sd": 2.612601
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.5,
+                  "sd": 0.707107
+                },
+                "cumulative_top_hits": {
+                  "mean": 1.8,
+                  "sd": 1.032796
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.508656,
+                  "sd": 0.028369
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.171875,
+                  "sd": 0.072544
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 90.066,
+                  "sd": 4.305121
+                },
+                "simple_regret": {
+                  "mean": 9.915,
+                  "sd": 4.301145
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.6,
+                  "sd": 0.699206
+                },
+                "cumulative_top_hits": {
+                  "mean": 2.0,
+                  "sd": 1.154701
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.516947,
+                  "sd": 0.037421
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.1875,
+                  "sd": 0.058035
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 90.6,
+                  "sd": 3.805441
+                },
+                "simple_regret": {
+                  "mean": 9.381,
+                  "sd": 3.797974
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.7,
+                  "sd": 0.823273
+                },
+                "cumulative_top_hits": {
+                  "mean": 2.5,
+                  "sd": 0.849837
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.526779,
+                  "sd": 0.030369
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.197917,
+                  "sd": 0.064587
+                }
+              }
+            ]
+          },
+          "greedy": {
+            "method": "greedy",
+            "round1_best_so_far": {
+              "mean": 81.573,
+              "sd": 21.388026
+            },
+            "final_best_so_far": {
+              "mean": 93.94,
+              "sd": 6.380632
+            },
+            "final_simple_regret": {
+              "mean": 6.041,
+              "sd": 6.400306
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 91.009667,
+              "sd": 8.231205
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 4.3,
+              "sd": 5.056349
+            },
+            "final_cumulative_top_hits": {
+              "mean": 12.1,
+              "sd": 5.971227
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.182187,
+              "sd": 0.053776
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.029167,
+              "sd": 0.04073
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": 81.573,
+                  "sd": 21.388026
+                },
+                "simple_regret": {
+                  "mean": 18.408,
+                  "sd": 21.404802
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.9,
+                  "sd": 1.449138
+                },
+                "cumulative_top_hits": {
+                  "mean": 2.2,
+                  "sd": 2.616189
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.155029,
+                  "sd": 0.077505
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.05,
+                  "sd": 0.158114
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": 91.537,
+                  "sd": 7.321808
+                },
+                "simple_regret": {
+                  "mean": 8.444,
+                  "sd": 7.342074
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 1.8,
+                  "sd": 2.740641
+                },
+                "cumulative_top_hits": {
+                  "mean": 4.8,
+                  "sd": 3.852849
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.164267,
+                  "sd": 0.086186
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.05,
+                  "sd": 0.105409
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 91.688,
+                  "sd": 7.494664
+                },
+                "simple_regret": {
+                  "mean": 8.293,
+                  "sd": 7.517748
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.6,
+                  "sd": 3.977716
+                },
+                "cumulative_top_hits": {
+                  "mean": 6.6,
+                  "sd": 5.719363
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.146374,
+                  "sd": 0.088873
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.033333,
+                  "sd": 0.070273
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 93.52,
+                  "sd": 6.681957
+                },
+                "simple_regret": {
+                  "mean": 6.461,
+                  "sd": 6.70207
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 3.0,
+                  "sd": 4.21637
+                },
+                "cumulative_top_hits": {
+                  "mean": 8.6,
+                  "sd": 5.834762
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.197172,
+                  "sd": 0.068189
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0375,
+                  "sd": 0.062152
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 93.8,
+                  "sd": 6.542886
+                },
+                "simple_regret": {
+                  "mean": 6.181,
+                  "sd": 6.562524
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 3.7,
+                  "sd": 4.922736
+                },
+                "cumulative_top_hits": {
+                  "mean": 10.5,
+                  "sd": 6.485025
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.223327,
+                  "sd": 0.079953
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.035,
+                  "sd": 0.048876
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 93.94,
+                  "sd": 6.380632
+                },
+                "simple_regret": {
+                  "mean": 6.041,
+                  "sd": 6.400306
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 4.3,
+                  "sd": 5.056349
+                },
+                "cumulative_top_hits": {
+                  "mean": 12.1,
+                  "sd": 5.971227
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.206952,
+                  "sd": 0.080776
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.029167,
+                  "sd": 0.04073
+                }
+              }
+            ]
+          },
+          "tr_conformal_ei": {
+            "method": "tr_conformal_ei",
+            "round1_best_so_far": {
+              "mean": 80.468,
+              "sd": 30.795237
+            },
+            "final_best_so_far": {
+              "mean": 95.323,
+              "sd": 5.920017
+            },
+            "final_simple_regret": {
+              "mean": 4.658,
+              "sd": 5.9363
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 90.972833,
+              "sd": 10.551172
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 3.6,
+              "sd": 4.060651
+            },
+            "final_cumulative_top_hits": {
+              "mean": 11.2,
+              "sd": 4.565572
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.174752,
+              "sd": 0.034797
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.0,
+              "sd": 0.0
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": 80.468,
+                  "sd": 30.795237
+                },
+                "simple_regret": {
+                  "mean": 19.513,
+                  "sd": 30.795421
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 1.0,
+                  "sd": 1.490712
+                },
+                "cumulative_top_hits": {
+                  "mean": 3.3,
+                  "sd": 2.710064
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.122369,
+                  "sd": 0.115101
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": 88.817,
+                  "sd": 12.992429
+                },
+                "simple_regret": {
+                  "mean": 11.164,
+                  "sd": 12.979633
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 1.4,
+                  "sd": 1.837873
+                },
+                "cumulative_top_hits": {
+                  "mean": 4.7,
+                  "sd": 3.772709
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.155278,
+                  "sd": 0.072264
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 90.993,
+                  "sd": 12.817468
+                },
+                "simple_regret": {
+                  "mean": 8.988,
+                  "sd": 12.82977
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 1.7,
+                  "sd": 1.888562
+                },
+                "cumulative_top_hits": {
+                  "mean": 6.1,
+                  "sd": 3.842742
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.209817,
+                  "sd": 0.0713
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 95.118,
+                  "sd": 6.09247
+                },
+                "simple_regret": {
+                  "mean": 4.863,
+                  "sd": 6.106963
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.5,
+                  "sd": 2.505549
+                },
+                "cumulative_top_hits": {
+                  "mean": 7.6,
+                  "sd": 3.50238
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.164406,
+                  "sd": 0.06883
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 95.118,
+                  "sd": 6.09247
+                },
+                "simple_regret": {
+                  "mean": 4.863,
+                  "sd": 6.106963
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.7,
+                  "sd": 2.945807
+                },
+                "cumulative_top_hits": {
+                  "mean": 8.6,
+                  "sd": 4.141927
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.183127,
+                  "sd": 0.095889
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 95.323,
+                  "sd": 5.920017
+                },
+                "simple_regret": {
+                  "mean": 4.658,
+                  "sd": 5.9363
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 3.6,
+                  "sd": 4.060651
+                },
+                "cumulative_top_hits": {
+                  "mean": 11.2,
+                  "sd": 4.565572
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.213516,
+                  "sd": 0.085186
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              }
+            ]
+          },
+          "tr_conformal_ucb": {
+            "method": "tr_conformal_ucb",
+            "round1_best_so_far": {
+              "mean": 80.016,
+              "sd": 30.508538
+            },
+            "final_best_so_far": {
+              "mean": 97.182,
+              "sd": 4.907352
+            },
+            "final_simple_regret": {
+              "mean": 2.799,
+              "sd": 4.904269
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 91.489833,
+              "sd": 10.458252
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 5.5,
+              "sd": 4.904646
+            },
+            "final_cumulative_top_hits": {
+              "mean": 13.8,
+              "sd": 7.743097
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.166132,
+              "sd": 0.056461
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.0,
+              "sd": 0.0
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": 80.016,
+                  "sd": 30.508538
+                },
+                "simple_regret": {
+                  "mean": 19.965,
+                  "sd": 30.509036
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.9,
+                  "sd": 1.37032
+                },
+                "cumulative_top_hits": {
+                  "mean": 3.1,
+                  "sd": 2.643651
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.136666,
+                  "sd": 0.129084
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": 88.386,
+                  "sd": 12.655117
+                },
+                "simple_regret": {
+                  "mean": 11.595,
+                  "sd": 12.642699
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.1,
+                  "sd": 3.212822
+                },
+                "cumulative_top_hits": {
+                  "mean": 5.5,
+                  "sd": 4.994441
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.136466,
+                  "sd": 0.08193
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 91.445,
+                  "sd": 12.786941
+                },
+                "simple_regret": {
+                  "mean": 8.536,
+                  "sd": 12.795227
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 3.1,
+                  "sd": 3.871549
+                },
+                "cumulative_top_hits": {
+                  "mean": 7.8,
+                  "sd": 6.033241
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.176397,
+                  "sd": 0.08204
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 95.955,
+                  "sd": 5.811078
+                },
+                "simple_regret": {
+                  "mean": 4.026,
+                  "sd": 5.812932
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 4.1,
+                  "sd": 4.067486
+                },
+                "cumulative_top_hits": {
+                  "mean": 10.2,
+                  "sd": 6.795423
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.146477,
+                  "sd": 0.072951
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 95.955,
+                  "sd": 5.811078
+                },
+                "simple_regret": {
+                  "mean": 4.026,
+                  "sd": 5.812932
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 5.1,
+                  "sd": 4.840799
+                },
+                "cumulative_top_hits": {
+                  "mean": 12.3,
+                  "sd": 8.000694
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.193812,
+                  "sd": 0.08248
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 97.182,
+                  "sd": 4.907352
+                },
+                "simple_regret": {
+                  "mean": 2.799,
+                  "sd": 4.904269
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 5.5,
+                  "sd": 4.904646
+                },
+                "cumulative_top_hits": {
+                  "mean": 13.8,
+                  "sd": 7.743097
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.206971,
+                  "sd": 0.109064
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              }
+            ]
+          },
+          "tr_plate_qei": {
+            "method": "tr_plate_qei",
+            "round1_best_so_far": {
+              "mean": 97.486,
+              "sd": 4.126263
+            },
+            "final_best_so_far": {
+              "mean": 98.866,
+              "sd": 3.505701
+            },
+            "final_simple_regret": {
+              "mean": 1.115,
+              "sd": 3.511895
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 98.573667,
+              "sd": 3.526459
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 9.1,
+              "sd": 4.45845
+            },
+            "final_cumulative_top_hits": {
+              "mean": 20.1,
+              "sd": 5.237684
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.349119,
+              "sd": 0.03623
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.0,
+              "sd": 0.0
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": 97.486,
+                  "sd": 4.126263
+                },
+                "simple_regret": {
+                  "mean": 2.495,
+                  "sd": 4.138573
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.0,
+                  "sd": 1.247219
+                },
+                "cumulative_top_hits": {
+                  "mean": 3.9,
+                  "sd": 1.911951
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.363416,
+                  "sd": 0.045578
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": 98.633,
+                  "sd": 3.626131
+                },
+                "simple_regret": {
+                  "mean": 1.348,
+                  "sd": 3.633473
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 4.1,
+                  "sd": 2.330951
+                },
+                "cumulative_top_hits": {
+                  "mean": 8.1,
+                  "sd": 2.923088
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.354861,
+                  "sd": 0.039649
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 98.778,
+                  "sd": 3.643941
+                },
+                "simple_regret": {
+                  "mean": 1.203,
+                  "sd": 3.65041
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 5.8,
+                  "sd": 3.084009
+                },
+                "cumulative_top_hits": {
+                  "mean": 12.2,
+                  "sd": 4.077036
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.305428,
+                  "sd": 0.071874
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 98.83,
+                  "sd": 3.493674
+                },
+                "simple_regret": {
+                  "mean": 1.151,
+                  "sd": 3.500106
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 6.8,
+                  "sd": 3.675746
+                },
+                "cumulative_top_hits": {
+                  "mean": 15.3,
+                  "sd": 4.571652
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.34267,
+                  "sd": 0.046339
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 98.849,
+                  "sd": 3.500106
+                },
+                "simple_regret": {
+                  "mean": 1.132,
+                  "sd": 3.506413
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 8.3,
+                  "sd": 4.164666
+                },
+                "cumulative_top_hits": {
+                  "mean": 18.3,
+                  "sd": 5.334375
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.342187,
+                  "sd": 0.047768
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 98.866,
+                  "sd": 3.505701
+                },
+                "simple_regret": {
+                  "mean": 1.115,
+                  "sd": 3.511895
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 9.1,
+                  "sd": 4.45845
+                },
+                "cumulative_top_hits": {
+                  "mean": 20.1,
+                  "sd": 5.237684
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.386151,
+                  "sd": 0.05323
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "dataset_id": "buchwald_hartwig_doyle",
+        "target_unit": "yield_pct",
+        "data_source": "real_csv",
+        "encoding": "onehot_morgan",
+        "distance_metric": "tanimoto",
+        "surrogate": "hist_gbdt",
+        "split_fractions": [
+          0.03,
+          0.81,
+          0.08,
+          0.08
+        ],
+        "n_clean": 4312,
+        "n_seeds": 10,
+        "rounds": 6,
+        "batch_size": 8,
+        "top1pct_threshold": 93.101,
+        "top3pct_threshold": 86.6964,
+        "methods": {
+          "random": {
+            "method": "random",
+            "round1_best_so_far": {
+              "mean": 73.134548,
+              "sd": 16.084133
+            },
+            "final_best_so_far": {
+              "mean": 90.135951,
+              "sd": 7.484739
+            },
+            "final_simple_regret": {
+              "mean": 9.825951,
+              "sd": 7.431885
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 85.406144,
+              "sd": 7.90981
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 0.5,
+              "sd": 0.707107
+            },
+            "final_cumulative_top_hits": {
+              "mean": 1.3,
+              "sd": 1.251666
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.454767,
+              "sd": 0.007012
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.2,
+              "sd": 0.067472
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": 73.134548,
+                  "sd": 16.084133
+                },
+                "simple_regret": {
+                  "mean": 26.827354,
+                  "sd": 16.021341
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.1,
+                  "sd": 0.316228
+                },
+                "cumulative_top_hits": {
+                  "mean": 0.1,
+                  "sd": 0.316228
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.444884,
+                  "sd": 0.023741
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.175,
+                  "sd": 0.105409
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": 84.694635,
+                  "sd": 11.41601
+                },
+                "simple_regret": {
+                  "mean": 15.267267,
+                  "sd": 11.324616
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.3,
+                  "sd": 0.483046
+                },
+                "cumulative_top_hits": {
+                  "mean": 0.5,
+                  "sd": 0.707107
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.463405,
+                  "sd": 0.021899
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.21875,
+                  "sd": 0.118768
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 87.043111,
+                  "sd": 7.505717
+                },
+                "simple_regret": {
+                  "mean": 12.918791,
+                  "sd": 7.470554
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.3,
+                  "sd": 0.483046
+                },
+                "cumulative_top_hits": {
+                  "mean": 0.5,
+                  "sd": 0.707107
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.452701,
+                  "sd": 0.019519
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.229167,
+                  "sd": 0.111544
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 88.714308,
+                  "sd": 8.386466
+                },
+                "simple_regret": {
+                  "mean": 11.247594,
+                  "sd": 8.346541
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.5,
+                  "sd": 0.707107
+                },
+                "cumulative_top_hits": {
+                  "mean": 0.8,
+                  "sd": 0.918937
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.461561,
+                  "sd": 0.026799
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.215625,
+                  "sd": 0.090151
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 88.714308,
+                  "sd": 8.386466
+                },
+                "simple_regret": {
+                  "mean": 11.247594,
+                  "sd": 8.346541
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.5,
+                  "sd": 0.707107
+                },
+                "cumulative_top_hits": {
+                  "mean": 0.9,
+                  "sd": 0.994429
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.453231,
+                  "sd": 0.024289
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.205,
+                  "sd": 0.072457
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 90.135951,
+                  "sd": 7.484739
+                },
+                "simple_regret": {
+                  "mean": 9.825951,
+                  "sd": 7.431885
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.5,
+                  "sd": 0.707107
+                },
+                "cumulative_top_hits": {
+                  "mean": 1.3,
+                  "sd": 1.251666
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.452821,
+                  "sd": 0.018726
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.2,
+                  "sd": 0.067472
+                }
+              }
+            ]
+          },
+          "greedy": {
+            "method": "greedy",
+            "round1_best_so_far": {
+              "mean": 97.002571,
+              "sd": 2.33526
+            },
+            "final_best_so_far": {
+              "mean": 99.108712,
+              "sd": 0.753397
+            },
+            "final_simple_regret": {
+              "mean": 0.85319,
+              "sd": 0.790768
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 98.481519,
+              "sd": 0.817408
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 10.3,
+              "sd": 3.743142
+            },
+            "final_cumulative_top_hits": {
+              "mean": 24.2,
+              "sd": 6.390966
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.239978,
+              "sd": 0.035673
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.041667,
+              "sd": 0.038036
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": 97.002571,
+                  "sd": 2.33526
+                },
+                "simple_regret": {
+                  "mean": 2.959331,
+                  "sd": 2.286127
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.3,
+                  "sd": 1.159502
+                },
+                "cumulative_top_hits": {
+                  "mean": 5.1,
+                  "sd": 1.523884
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.209316,
+                  "sd": 0.022232
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.1125,
+                  "sd": 0.137563
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": 98.126538,
+                  "sd": 1.796648
+                },
+                "simple_regret": {
+                  "mean": 1.835364,
+                  "sd": 1.835425
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 3.7,
+                  "sd": 1.567021
+                },
+                "cumulative_top_hits": {
+                  "mean": 8.9,
+                  "sd": 2.18327
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.23029,
+                  "sd": 0.047789
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.05625,
+                  "sd": 0.068782
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 98.771206,
+                  "sd": 0.824143
+                },
+                "simple_regret": {
+                  "mean": 1.190695,
+                  "sd": 0.87492
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 6.0,
+                  "sd": 2.44949
+                },
+                "cumulative_top_hits": {
+                  "mean": 13.6,
+                  "sd": 3.306559
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.248922,
+                  "sd": 0.059281
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.045833,
+                  "sd": 0.045854
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 98.899277,
+                  "sd": 0.707771
+                },
+                "simple_regret": {
+                  "mean": 1.062625,
+                  "sd": 0.759193
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 7.6,
+                  "sd": 2.836273
+                },
+                "cumulative_top_hits": {
+                  "mean": 17.3,
+                  "sd": 4.571652
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.235517,
+                  "sd": 0.063706
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.046875,
+                  "sd": 0.047163
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 98.980813,
+                  "sd": 0.640791
+                },
+                "simple_regret": {
+                  "mean": 0.981089,
+                  "sd": 0.692203
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 9.1,
+                  "sd": 3.414023
+                },
+                "cumulative_top_hits": {
+                  "mean": 21.4,
+                  "sd": 5.481281
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.245532,
+                  "sd": 0.048588
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.04,
+                  "sd": 0.039441
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 99.108712,
+                  "sd": 0.753397
+                },
+                "simple_regret": {
+                  "mean": 0.85319,
+                  "sd": 0.790768
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 10.3,
+                  "sd": 3.743142
+                },
+                "cumulative_top_hits": {
+                  "mean": 24.2,
+                  "sd": 6.390966
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.27029,
+                  "sd": 0.0536
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.041667,
+                  "sd": 0.038036
+                }
+              }
+            ]
+          },
+          "tr_conformal_ei": {
+            "method": "tr_conformal_ei",
+            "round1_best_so_far": {
+              "mean": 93.401337,
+              "sd": 3.939795
+            },
+            "final_best_so_far": {
+              "mean": 98.308589,
+              "sd": 1.646997
+            },
+            "final_simple_regret": {
+              "mean": 1.653312,
+              "sd": 1.574731
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 96.980795,
+              "sd": 1.769423
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 4.6,
+              "sd": 1.646545
+            },
+            "final_cumulative_top_hits": {
+              "mean": 11.8,
+              "sd": 4.661902
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.348523,
+              "sd": 0.032694
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.0,
+              "sd": 0.0
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": 93.401337,
+                  "sd": 3.939795
+                },
+                "simple_regret": {
+                  "mean": 6.560565,
+                  "sd": 3.878075
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 0.9,
+                  "sd": 1.100505
+                },
+                "cumulative_top_hits": {
+                  "mean": 2.6,
+                  "sd": 1.429841
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.305255,
+                  "sd": 0.073394
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": 96.92453,
+                  "sd": 2.626808
+                },
+                "simple_regret": {
+                  "mean": 3.037372,
+                  "sd": 2.596454
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.2,
+                  "sd": 1.549193
+                },
+                "cumulative_top_hits": {
+                  "mean": 5.4,
+                  "sd": 2.91357
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.344244,
+                  "sd": 0.074888
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 97.402669,
+                  "sd": 1.943119
+                },
+                "simple_regret": {
+                  "mean": 2.559233,
+                  "sd": 1.891214
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.9,
+                  "sd": 1.100505
+                },
+                "cumulative_top_hits": {
+                  "mean": 7.2,
+                  "sd": 3.224903
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.349685,
+                  "sd": 0.058478
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 97.539056,
+                  "sd": 1.93101
+                },
+                "simple_regret": {
+                  "mean": 2.422846,
+                  "sd": 1.887091
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 3.5,
+                  "sd": 1.433721
+                },
+                "cumulative_top_hits": {
+                  "mean": 8.9,
+                  "sd": 3.142893
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.363164,
+                  "sd": 0.048561
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 98.308589,
+                  "sd": 1.646997
+                },
+                "simple_regret": {
+                  "mean": 1.653312,
+                  "sd": 1.574731
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 4.4,
+                  "sd": 1.897367
+                },
+                "cumulative_top_hits": {
+                  "mean": 10.7,
+                  "sd": 4.110961
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.362015,
+                  "sd": 0.047363
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 98.308589,
+                  "sd": 1.646997
+                },
+                "simple_regret": {
+                  "mean": 1.653312,
+                  "sd": 1.574731
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 4.6,
+                  "sd": 1.646545
+                },
+                "cumulative_top_hits": {
+                  "mean": 11.8,
+                  "sd": 4.661902
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.366776,
+                  "sd": 0.059507
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              }
+            ]
+          },
+          "tr_conformal_ucb": {
+            "method": "tr_conformal_ucb",
+            "round1_best_so_far": {
+              "mean": 96.394262,
+              "sd": 2.145092
+            },
+            "final_best_so_far": {
+              "mean": 99.108712,
+              "sd": 0.753397
+            },
+            "final_simple_regret": {
+              "mean": 0.85319,
+              "sd": 0.790768
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 98.092772,
+              "sd": 1.132502
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 10.2,
+              "sd": 3.765339
+            },
+            "final_cumulative_top_hits": {
+              "mean": 23.7,
+              "sd": 5.677441
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.241671,
+              "sd": 0.033579
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.0,
+              "sd": 0.0
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": 96.394262,
+                  "sd": 2.145092
+                },
+                "simple_regret": {
+                  "mean": 3.56764,
+                  "sd": 2.128527
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.1,
+                  "sd": 1.100505
+                },
+                "cumulative_top_hits": {
+                  "mean": 4.9,
+                  "sd": 1.911951
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.200994,
+                  "sd": 0.031511
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": 97.544348,
+                  "sd": 1.963381
+                },
+                "simple_regret": {
+                  "mean": 2.417554,
+                  "sd": 2.011214
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 3.9,
+                  "sd": 1.595131
+                },
+                "cumulative_top_hits": {
+                  "mean": 9.5,
+                  "sd": 2.068279
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.230896,
+                  "sd": 0.038177
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 98.269744,
+                  "sd": 1.648483
+                },
+                "simple_regret": {
+                  "mean": 1.692158,
+                  "sd": 1.687073
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 5.5,
+                  "sd": 2.068279
+                },
+                "cumulative_top_hits": {
+                  "mean": 13.3,
+                  "sd": 2.451757
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.261269,
+                  "sd": 0.051011
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 98.573678,
+                  "sd": 1.345301
+                },
+                "simple_regret": {
+                  "mean": 1.388224,
+                  "sd": 1.38305
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 6.7,
+                  "sd": 3.12872
+                },
+                "cumulative_top_hits": {
+                  "mean": 16.2,
+                  "sd": 4.2374
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.246668,
+                  "sd": 0.046803
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 98.665887,
+                  "sd": 1.339414
+                },
+                "simple_regret": {
+                  "mean": 1.296015,
+                  "sd": 1.374488
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 8.1,
+                  "sd": 4.175324
+                },
+                "cumulative_top_hits": {
+                  "mean": 19.3,
+                  "sd": 5.375872
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.264234,
+                  "sd": 0.066939
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 99.108712,
+                  "sd": 0.753397
+                },
+                "simple_regret": {
+                  "mean": 0.85319,
+                  "sd": 0.790768
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 10.2,
+                  "sd": 3.765339
+                },
+                "cumulative_top_hits": {
+                  "mean": 23.7,
+                  "sd": 5.677441
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.245966,
+                  "sd": 0.066441
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              }
+            ]
+          },
+          "tr_plate_qei": {
+            "method": "tr_plate_qei",
+            "round1_best_so_far": {
+              "mean": 95.903836,
+              "sd": 1.974384
+            },
+            "final_best_so_far": {
+              "mean": 99.399771,
+              "sd": 0.413951
+            },
+            "final_simple_regret": {
+              "mean": 0.562131,
+              "sd": 0.452136
+            },
+            "campaign_auc_best_so_far": {
+              "mean": 98.229437,
+              "sd": 1.012008
+            },
+            "final_cumulative_top1pct_hits": {
+              "mean": 13.2,
+              "sd": 3.614784
+            },
+            "final_cumulative_top_hits": {
+              "mean": 29.5,
+              "sd": 4.143268
+            },
+            "mean_intra_plate_diversity": {
+              "mean": 0.285618,
+              "sd": 0.027563
+            },
+            "final_cumulative_ood_fraction": {
+              "mean": 0.0,
+              "sd": 0.0
+            },
+            "rounds": [
+              {
+                "round": 1,
+                "n_acquired_total": 8,
+                "best_so_far": {
+                  "mean": 95.903836,
+                  "sd": 1.974384
+                },
+                "simple_regret": {
+                  "mean": 4.058065,
+                  "sd": 1.966955
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 2.0,
+                  "sd": 0.816497
+                },
+                "cumulative_top_hits": {
+                  "mean": 4.8,
+                  "sd": 1.619328
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.24426,
+                  "sd": 0.04322
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 2,
+                "n_acquired_total": 16,
+                "best_so_far": {
+                  "mean": 97.796801,
+                  "sd": 2.058004
+                },
+                "simple_regret": {
+                  "mean": 2.165101,
+                  "sd": 2.098601
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 4.4,
+                  "sd": 1.173788
+                },
+                "cumulative_top_hits": {
+                  "mean": 9.5,
+                  "sd": 2.068279
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.268467,
+                  "sd": 0.036146
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 3,
+                "n_acquired_total": 24,
+                "best_so_far": {
+                  "mean": 98.235706,
+                  "sd": 1.804376
+                },
+                "simple_regret": {
+                  "mean": 1.726196,
+                  "sd": 1.840482
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 7.0,
+                  "sd": 2.581989
+                },
+                "cumulative_top_hits": {
+                  "mean": 14.8,
+                  "sd": 2.859681
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.298222,
+                  "sd": 0.04265
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 4,
+                "n_acquired_total": 32,
+                "best_so_far": {
+                  "mean": 98.755815,
+                  "sd": 1.573257
+                },
+                "simple_regret": {
+                  "mean": 1.206087,
+                  "sd": 1.600848
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 9.1,
+                  "sd": 3.034981
+                },
+                "cumulative_top_hits": {
+                  "mean": 19.4,
+                  "sd": 3.272783
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.284275,
+                  "sd": 0.037271
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 5,
+                "n_acquired_total": 40,
+                "best_so_far": {
+                  "mean": 99.284693,
+                  "sd": 0.387675
+                },
+                "simple_regret": {
+                  "mean": 0.677209,
+                  "sd": 0.439436
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 11.1,
+                  "sd": 3.3483
+                },
+                "cumulative_top_hits": {
+                  "mean": 24.5,
+                  "sd": 3.719319
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.30807,
+                  "sd": 0.037088
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              },
+              {
+                "round": 6,
+                "n_acquired_total": 48,
+                "best_so_far": {
+                  "mean": 99.399771,
+                  "sd": 0.413951
+                },
+                "simple_regret": {
+                  "mean": 0.562131,
+                  "sd": 0.452136
+                },
+                "cumulative_top1pct_hits": {
+                  "mean": 13.2,
+                  "sd": 3.614784
+                },
+                "cumulative_top_hits": {
+                  "mean": 29.5,
+                  "sd": 4.143268
+                },
+                "intra_plate_diversity": {
+                  "mean": 0.310415,
+                  "sd": 0.028457
+                },
+                "cumulative_ood_fraction": {
+                  "mean": 0.0,
+                  "sd": 0.0
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
