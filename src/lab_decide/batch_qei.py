@@ -517,22 +517,17 @@ def _mean_topk_distance_from_similarity(
     n_r = sim_blk.shape[1]
     if k_select >= n_r:
         top_sims = np.sort(sim_blk, axis=1)[:, ::-1]
-    else:
-        # Partition on negative similarity or upper tail index (n_r - k_select) in-place without extra copy
-        piv = n_r - k_select
-        part_hi = np.partition(sim_blk, piv, axis=1)[:, piv:]
         if exclude_self:
-            # Drop the single largest similarity (self-similarity = 1.0 -> distance = 0.0)
-            max_col = np.max(part_hi, axis=1)
-            sum_kept = np.sum(part_hi, axis=1) - max_col
-            mean_sim = sum_kept / float(max(k_select - 1, 1))
-            return np.clip(1.0 - mean_sim, 0.0, 1.0)
-        mean_sim = np.mean(part_hi, axis=1)
-        return np.clip(1.0 - mean_sim, 0.0, 1.0)
+            top_sims = top_sims[:, 1:]
+        return np.asarray(np.mean(np.clip(1.0 - top_sims, 0.0, 1.0), axis=1), dtype=np.float64)
 
+    piv = n_r - k_select
+    part_hi = np.partition(sim_blk, piv, axis=1)[:, piv:]
     if exclude_self:
-        top_sims = top_sims[:, 1:]
-    return np.clip(1.0 - np.mean(top_sims, axis=1), 0.0, 1.0)
+        # Sort only the tiny (N_q, k+1) slice to drop the single closest self-entry with 0-ULP drift
+        top_kept = np.sort(part_hi, axis=1)[:, :-1]
+        return np.asarray(np.mean(np.clip(1.0 - top_kept, 0.0, 1.0), axis=1), dtype=np.float64)
+    return np.asarray(np.mean(np.clip(1.0 - part_hi, 0.0, 1.0), axis=1), dtype=np.float64)
 
 
 @dataclass

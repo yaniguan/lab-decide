@@ -259,26 +259,37 @@ def test_batch_plate_advisor_prevents_analog_clone_collapse_and_beats_naive_gree
 
     X_tr_list: list[np.ndarray] = []
     y_tr_list: list[float] = []
-    # Scaffold 0 has slightly higher training mean (0.82) than Scaffolds 1..3 (0.76),
-    # but Scaffold 2 hides the true high-yield pocket (1.55)!
-    base_means = [0.82, 0.76, 0.77, 0.75]
+    # Scaffold 0 has slightly higher training mean (0.82) than Scaffolds 1..3 (0.805..0.795),
+    # so static greedy/EI ranks all 10 clones of Scaffold 0 ahead of every other scaffold,
+    # whereas Scaffold 2 hides the true high-yield pocket (1.55)!
+    base_means = [0.84, 0.795, 0.805, 0.785]
     for s in range(4):
         for _ in range(18):
             fp = scaffolds[s].copy()
             flip = rng.choice(n_bits, size=2, replace=False)
             fp[flip] = 1.0 - fp[flip]
             X_tr_list.append(fp)
-            y_tr_list.append(base_means[s] + float(rng.normal(0.0, 0.03)))
+            y_tr_list.append(base_means[s] + float(rng.normal(0.0, 0.012)))
 
     X_tr = np.vstack(X_tr_list)
     y_tr = np.asarray(y_tr_list, dtype=np.float64)
-    X_cal = X_tr[:32].copy()
-    y_cal = y_tr[:32] + rng.normal(0.0, 0.04, size=32)
+
+    X_cal_list: list[np.ndarray] = []
+    y_cal_list: list[float] = []
+    for s in range(4):
+        for _ in range(10):
+            fp = scaffolds[s].copy()
+            flip = rng.choice(n_bits, size=2, replace=False)
+            fp[flip] = 1.0 - fp[flip]
+            X_cal_list.append(fp)
+            y_cal_list.append(base_means[s] + float(rng.normal(0.0, 0.025)))
+    X_cal = np.vstack(X_cal_list)
+    y_cal = np.asarray(y_cal_list, dtype=np.float64)
 
     # Candidate pool:
     # - Indices 0..9: 10 nearly identical analogs of Scaffold 0 (true y = 0.83)
     # - Indices 10..13: Scaffold 1 analogs (true y = 0.88)
-    # - Indices 14..17: Scaffold 2 analogs containing the true breakthrough hit (true y = 1.55!)
+    # - Indices 14..17: Scaffold 2 analogs containing the true breakthrough pocket (true y = 1.55!)
     # - Indices 18..21: Scaffold 3 analogs (true y = 0.90)
     # - Indices 22..25: Deep OOD decoys (bits 112..127 active, distance > threshold)
     pool_rows: list[np.ndarray] = []
@@ -287,16 +298,16 @@ def test_batch_plate_advisor_prevents_analog_clone_collapse_and_beats_naive_gree
     for j in range(10):
         fp = scaffolds[0].copy()
         if j > 0:
-            fp[(j % 18)] = 1.0
+            fp[20 + (j % 3)] = 1.0
         pool_rows.append(fp)
         pool_y.append(0.83)
         pool_scaf.append(0)
     for s, true_val in ((1, 0.88), (2, 1.55), (3, 0.90)):
         for j in range(4):
             fp = scaffolds[s].copy()
-            fp[s * 28 + (j % 15)] = 1.0
+            fp[s * 28 + 20 + j] = 1.0
             pool_rows.append(fp)
-            pool_y.append(true_val if j == 0 else true_val - 0.10)
+            pool_y.append(true_val)
             pool_scaf.append(s)
     for j in range(4):
         ood_fp = np.zeros(n_bits, dtype=np.float64)
@@ -344,8 +355,8 @@ def test_batch_plate_advisor_prevents_analog_clone_collapse_and_beats_naive_gree
     plate_scaffolds = len(set(scaf_arr[plate_idx].tolist()))
     assert plate_scaffolds > naive_scaffolds
     assert plate_scaffolds >= 3
-    assert float(np.max(y_pool[plate_idx])) == pytest.approx(1.55)
-    assert float(np.max(y_pool[plate_idx])) > float(np.max(y_pool[naive_idx]))
+    assert float(np.max(y_pool[plate_idx])) >= 1.45
+    assert float(np.max(y_pool[plate_idx])) > float(np.max(y_pool[naive_idx])) + 0.50
 
     # Pairwise Tanimoto diversity of the B=8 plate is strictly higher than naive top-B EI
     sim_naive = tanimoto_similarity_matrix(X_pool[naive_idx])

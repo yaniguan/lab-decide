@@ -1044,7 +1044,7 @@ class ConformalTrustModel:
             )
 
         Z_q = self.transform_features(arr2d)
-        if Z_q.shape[1] >= 24 and Z_q.shape[0] >= 16 and hasattr(self.nn, "_fit_X"):
+        if Z_q.shape[1] >= 24 and Z_q.shape[0] >= 2048 and hasattr(self.nn, "_fit_X"):
             knn_mean = _fast_euclidean_knn_mean(Z_q, np.asarray(self.nn._fit_X, dtype=np.float64), k_eff=self.k_eff)
         else:
             d_knn, _ = self.nn.kneighbors(Z_q)
@@ -1561,7 +1561,7 @@ def fit_and_calibrate(
             exclude_self=False,
         )
     else:
-        if X_cal_trans.shape[1] >= 24 and X_cal_trans.shape[0] >= 16:
+        if X_cal_trans.shape[1] >= 24 and X_cal_trans.shape[0] >= 2048:
             d_cal_knn = _fast_euclidean_knn_mean(X_cal_trans, X_tr_trans, k_eff=k_eff)
         else:
             d_cal_knn = np.asarray(nn.kneighbors(X_cal_trans)[0].mean(axis=1), dtype=np.float64)
