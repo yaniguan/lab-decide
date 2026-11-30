@@ -63,9 +63,11 @@ lab-decide/
 │   └── LabDecideLean.lean            # Lean 4 formalization of finite-sample conformal & frontier guards
 ├── results/
 │   ├── campaign_benchmark.json       # Committed 10-seed sequential BO campaign benchmark (real_csv)
+│   ├── r13_batch_qei_squeeze.json    # Committed bit-packed Tanimoto gate & B=8 plate qEI benchmark
 │   └── registry_benchmark.json       # Committed 11-dataset + 20-seed Delaney head-to-head benchmark (real_csv)
 ├── scripts/
 │   ├── benchmark_campaign.py         # Multi-round closed-loop BO benchmark (GP-EI, LightGBM+CQR, TrustRegionAdvisor)
+│   ├── benchmark_r13_squeeze.py      # Vectorized Tanimoto gate throughput & 10-seed B=8 BatchPlateAdvisor runner
 │   ├── benchmark_registry.py         # 11-dataset multi-seed conformal, Delaney head-to-head & encoding ablations
 │   ├── check_lean_axioms.py          # Lean 4 #print axioms verifier (zero sorryAx / custom axioms)
 │   ├── fetch_open_datasets.py        # On-demand atomic downloader, live URL checker & calibrator
@@ -239,6 +241,40 @@ CPU sequential campaign evaluation (`10` seeds, `6` rounds x `8` candidates/roun
 | `gp_ei` | `89.36 +- 10.95` | `96.62 +- 7.43` | `3.29 +- 7.47` | `0.127 +- 0.050` |
 | `lightgbm_cqr_ucb` | `98.21 +- 1.93` | `99.80 +- 0.32` | `0.11 +- 0.17` | `0.163 +- 0.158` |
 | `lightgbm_cqr_tr_ucb` | `98.60 +- 1.40` | `99.80 +- 0.31` | `0.10 +- 0.16` | `0.000 +- 0.000` |
+
+### Bit-Packed Vectorized Tanimoto Conformal Gate & Parallel `B=8` Plate `qEI` (`results/r13_batch_qei_squeeze.json`)
+
+- **Conformal Gate Throughput (`5500` real `1,024`-bit Morgan candidates vs `1000` train + `500` cal)**: `5343.68 ms` (`1029.3 cand/s`, per-molecule loop) / `4996.33 ms` (`1100.8 cand/s`, `scikit-learn` Jaccard kNN) -> **`70.90 ms` (`77577.3 cand/s`, `75.37x` speedup)** with `64x` bit-packed memory compression and **`100.0%` exact gate parity** (`max_abs_diff = 2.22e-16`).
+
+#### Parallel `B=8` Plate Campaign: `esol_delaney` (`log10(mol/L)`, `10` seeds x `6` rounds)
+
+| Method | Round 1 Best | Final Best-So-Far | Final Simple Regret | Top-1% Hits | Top-3% Hits | Intra-Plate Diversity | OOD Pick Frac |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `random` | `-0.717 +- 1.018` | `0.886 +- 0.285` | `0.605 +- 0.333` | `0.60 +- 0.70` | `1.60 +- 0.84` | `0.916 +- 0.007` | `0.185 +- 0.049` |
+| `greedy` | `1.346 +- 0.219` | `1.487 +- 0.196` | `0.003 +- 0.011` | `7.20 +- 1.62` | `12.40 +- 1.43` | `0.857 +- 0.016` | `0.225 +- 0.047` |
+| `tr_conformal_ei` | `1.163 +- 0.724` | `1.384 +- 0.254` | `0.106 +- 0.192` | `4.20 +- 2.35` | `8.80 +- 3.88` | `0.856 +- 0.022` | `0.000 +- 0.000` |
+| `tr_conformal_ucb` | `1.310 +- 0.471` | `1.477 +- 0.218` | `0.013 +- 0.032` | `5.10 +- 2.13` | `9.70 +- 4.08` | `0.855 +- 0.022` | `0.000 +- 0.000` |
+| `tr_plate_qei` | `1.486 +- 0.198` | `1.487 +- 0.196` | `0.003 +- 0.011` | `5.80 +- 1.62` | `13.30 +- 2.83` | `0.894 +- 0.019` | `0.000 +- 0.000` |
+
+#### Parallel `B=8` Plate Campaign: `direct_arylation_shields` (`yield_pct`, `10` seeds x `6` rounds)
+
+| Method | Round 1 Best | Final Best-So-Far | Final Simple Regret | Top-1% Hits | Top-3% Hits | Intra-Plate Diversity | OOD Pick Frac |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `random` | `80.89 +- 14.17` | `90.60 +- 3.81` | `9.38 +- 3.80` | `0.70 +- 0.82` | `2.50 +- 0.85` | `0.516 +- 0.014` | `0.198 +- 0.065` |
+| `greedy` | `81.57 +- 21.39` | `93.94 +- 6.38` | `6.04 +- 6.40` | `4.30 +- 5.06` | `12.10 +- 5.97` | `0.182 +- 0.054` | `0.029 +- 0.041` |
+| `tr_conformal_ei` | `80.47 +- 30.80` | `95.32 +- 5.92` | `4.66 +- 5.94` | `3.60 +- 4.06` | `11.20 +- 4.57` | `0.175 +- 0.035` | `0.000 +- 0.000` |
+| `tr_conformal_ucb` | `80.02 +- 30.51` | `97.18 +- 4.91` | `2.80 +- 4.90` | `5.50 +- 4.90` | `13.80 +- 7.74` | `0.166 +- 0.056` | `0.000 +- 0.000` |
+| `tr_plate_qei` | `97.49 +- 4.13` | `98.87 +- 3.51` | `1.11 +- 3.51` | `9.10 +- 4.46` | `20.10 +- 5.24` | `0.349 +- 0.036` | `0.000 +- 0.000` |
+
+#### Parallel `B=8` Plate Campaign: `buchwald_hartwig_doyle` (`yield_pct`, `10` seeds x `6` rounds)
+
+| Method | Round 1 Best | Final Best-So-Far | Final Simple Regret | Top-1% Hits | Top-3% Hits | Intra-Plate Diversity | OOD Pick Frac |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `random` | `73.13 +- 16.08` | `90.14 +- 7.48` | `9.83 +- 7.43` | `0.50 +- 0.71` | `1.30 +- 1.25` | `0.455 +- 0.007` | `0.200 +- 0.067` |
+| `greedy` | `97.00 +- 2.34` | `99.11 +- 0.75` | `0.85 +- 0.79` | `10.30 +- 3.74` | `24.20 +- 6.39` | `0.240 +- 0.036` | `0.042 +- 0.038` |
+| `tr_conformal_ei` | `93.40 +- 3.94` | `98.31 +- 1.65` | `1.65 +- 1.57` | `4.60 +- 1.65` | `11.80 +- 4.66` | `0.349 +- 0.033` | `0.000 +- 0.000` |
+| `tr_conformal_ucb` | `96.39 +- 2.15` | `99.11 +- 0.75` | `0.85 +- 0.79` | `10.20 +- 3.77` | `23.70 +- 5.68` | `0.242 +- 0.034` | `0.000 +- 0.000` |
+| `tr_plate_qei` | `95.90 +- 1.97` | `99.40 +- 0.41` | `0.56 +- 0.45` | `13.20 +- 3.61` | `29.50 +- 4.14` | `0.286 +- 0.028` | `0.000 +- 0.000` |
 
 ## Datasets
 

@@ -21,11 +21,14 @@ def _load_mod(name: str, rel_path: str) -> Any:
 def build_readme_text() -> str:
     reg_mod = _load_mod("_reg_mod", "scripts/benchmark_registry.py")
     camp_mod = _load_mod("_camp_mod", "scripts/benchmark_campaign.py")
+    r13_mod = _load_mod("_r13_mod", "scripts/benchmark_r13_squeeze.py")
     reg_payload = json.loads((REPO_ROOT / "results" / "registry_benchmark.json").read_text(encoding="utf-8"))
     camp_payload = json.loads((REPO_ROOT / "results" / "campaign_benchmark.json").read_text(encoding="utf-8"))
+    r13_payload = json.loads((REPO_ROOT / "results" / "r13_batch_qei_squeeze.json").read_text(encoding="utf-8"))
 
     reg_md = reg_mod.render_registry_markdown(reg_payload)
     camp_md = camp_mod.render_campaign_markdown(camp_payload)
+    r13_md = r13_mod.render_r13_squeeze_markdown(r13_payload)
     demo_txt = (REPO_ROOT / "demo" / "output.txt").read_text(encoding="utf-8").rstrip()
 
     h2h_r = reg_payload["esol_delaney_20seed_head_to_head"]["random"]
@@ -106,9 +109,11 @@ lab-decide/
 │   └── LabDecideLean.lean            # Lean 4 formalization of finite-sample conformal & frontier guards
 ├── results/
 │   ├── campaign_benchmark.json       # Committed 10-seed sequential BO campaign benchmark (real_csv)
+│   ├── r13_batch_qei_squeeze.json    # Committed bit-packed Tanimoto gate & B=8 plate qEI benchmark
 │   └── registry_benchmark.json       # Committed 11-dataset + 20-seed Delaney head-to-head benchmark (real_csv)
 ├── scripts/
 │   ├── benchmark_campaign.py         # Multi-round closed-loop BO benchmark (GP-EI, LightGBM+CQR, TrustRegionAdvisor)
+│   ├── benchmark_r13_squeeze.py      # Vectorized Tanimoto gate throughput & 10-seed B=8 BatchPlateAdvisor runner
 │   ├── benchmark_registry.py         # 11-dataset multi-seed conformal, Delaney head-to-head & encoding ablations
 │   ├── check_lean_axioms.py          # Lean 4 #print axioms verifier (zero sorryAx / custom axioms)
 │   ├── fetch_open_datasets.py        # On-demand atomic downloader, live URL checker & calibrator
@@ -151,6 +156,8 @@ Output (`demo/output.txt`, deterministic 6-descriptor no-RDKit compatible CPU ca
 {reg_md}
 
 {camp_md}
+
+{r13_md}
 
 ## Datasets
 
