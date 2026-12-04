@@ -57,7 +57,8 @@ lab-decide/
 │   ├── conformal_trust.py            # Mondrian conformal + 4-way split expansion + single-batch ranking demo
 │   └── output.txt                    # Deterministic reference stdout capture on ESOL (CPU)
 ├── docs/
-│   └── ARCHITECTURE_AND_HISTORY.md   # Deep technical profile (Object, Data, Model, Training, History)
+│   ├── ARCHITECTURE_AND_HISTORY.md   # Deep technical profile (Object, Data, Model, Training, History)
+│   └── SDL_CAMPAIGN_LOG_PIPELINE.md  # Pipeline 6: SDL closed-loop campaign log QC, causal prefix & replay
 ├── lean/
 │   ├── AuditAxioms.lean              # Compile-time #print axioms audit across all 23 theorems
 │   └── LabDecideLean.lean            # Lean 4 formalization of finite-sample conformal & frontier guards
@@ -71,6 +72,7 @@ lab-decide/
 │   ├── benchmark_registry.py         # 11-dataset multi-seed conformal, Delaney head-to-head & encoding ablations
 │   ├── check_lean_axioms.py          # Lean 4 #print axioms verifier (zero sorryAx / custom axioms)
 │   ├── fetch_open_datasets.py        # On-demand atomic downloader, live URL checker & calibrator
+│   ├── fetch_sdl_campaign_logs.py    # SHA-256 Zenodo SDL campaign log fetcher & compact CC-BY-4.0 exporter
 │   └── sync_readme.py                # Deterministic README table synchronizer & drift checker
 ├── src/lab_decide/                   # Installable package & SHA-pinned ESOL reference asset
 ├── tests/                            # Offline pytest suite (with RDKit & without RDKit)
@@ -96,6 +98,7 @@ lab-decide --dataset aqsoldb --offline --allow-synthetic --json
 python scripts/fetch_open_datasets.py --all
 python scripts/benchmark_registry.py --seeds 5 --print-markdown
 python scripts/benchmark_campaign.py --seeds 10 --rounds 6 --batch-size 8 --print-markdown
+python -m lab_decide.campaign_log_pipeline
 lab-decide --export-schema decision_envelope.schema.json
 ```
 
@@ -295,6 +298,16 @@ All `11` datasets in `lab_decide.datasets.OPEN_CALIBRATION_DATASETS` carry live-
 | [`suzuki_miyaura_perera`](https://github.com/rxn4chemistry/rxn_yields) | `reaction_optimization` | `yield_pct` | `maximize` | `substrate` | `5,760` | `MIT` | Perera et al., *Science* 2018 ([`10.1126/science.aap9112`](https://doi.org/10.1126/science.aap9112)) / `rxn_yields` |
 | [`direct_arylation_shields`](https://github.com/b-shields/edbo) | `reaction_optimization` | `yield_pct` | `maximize` | `ligand` | `1,728` | `Apache-2.0` | Shields et al., *Nature* 2021 ([`10.1038/s41586-021-03213-y`](https://doi.org/10.1038/s41586-021-03213-y)) / EDBO & BayBE |
 | [`bh_hte_ood_2026`](https://doi.org/10.5281/zenodo.19636649) | `reaction_optimization` | `yield_pct` | `maximize` | `aryl_halide` | `27,497` | `CC-BY-4.0` | Neves et al., *Nat. Comput. Sci.* 2026 ([`10.1038/s43588-026-01017-6`](https://doi.org/10.1038/s43588-026-01017-6)) / Schwaller & J&J |
+
+### Self-Driving Lab (SDL) Closed-Loop Campaign History Pipeline (`src/lab_decide/campaign_log_pipeline.py`)
+
+Pipeline 6 (`python -m lab_decide.campaign_log_pipeline`, documented in [`docs/SDL_CAMPAIGN_LOG_PIPELINE.md`](docs/SDL_CAMPAIGN_LOG_PIPELINE.md)) ingests chronological autonomous laboratory execution logs, enforces a pre-BO **Hardware Execution QC Gate** (`qc_passed`), constructs leak-free causal expanding prefixes `(history[0:t], candidate_pool[t:])`, and benchmarks counterfactual `TrustRegionAdvisor` replay & kNN applicability-domain drift across bundled `CC-BY-4.0` campaign telemetry tables (`<= 45 KB`):
+
+| `dataset_id` | SDL Campaign & DOI | SPDX License | Runs (`QC Clean / Quarantined`) | `tr_conformal_ucb` Regret (`OOD %`) | `greedy` / `random` Regret | Hardware QC Gate Impact |
+|---|---|---|---:|---|---|---|
+| `sdl_thinfilm_16901298` | *Optimization of Thin Alloy Films in a Self-Driving Lab* ([`10.5281/zenodo.16901298`](https://doi.org/10.5281/zenodo.16901298)) | `CC-BY-4.0` | `72` (`64 / 8`) | **`113.56 Ohm`** (`0.0%`) | `193.21` / `230.84 Ohm` | Quarantines `8` `-6.27 V` rail-saturated runs (`MAE 389.15` vs `283,298.50 Ohm`, `728x`) |
+| `sdl_aunp_17786205` | *Autonomous Gold Nanoparticle Synthesis (`KIST_CSRC`)* ([`10.5281/zenodo.17786205`](https://doi.org/10.5281/zenodo.17786205)) | `CC-BY-4.0` | `119` (`117 / 2`) | **`0.118 AU`** (`0.0%`, `cov_in = 0.969`) | `0.155` / `0.267 AU` | Quarantines `> 5 h` colloidal seed-aging queue stalls (`eval49`, `eval50`) |
+| `scatterlab_bo_logs` | `ScatterLab` Closed-Loop BO Logs ([`scattering-central/ScatterLab`](https://github.com/scattering-central/ScatterLab)) | `Apache-2.0` | Tabular CSV/JSONL | Leak-free causal replay | Baseline comparison | Flags `aborted`, `sensor_saturated`, and turnaround anomalies |
 
 ### Additional Optimization Frameworks & Suites
 
