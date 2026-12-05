@@ -514,4 +514,399 @@ theorem exploitation_after_chain_sound (chain : List SupportChainHop)
            usedAsPointPrediction := true }
          true).isNone == true
 
+/-! ## 5. Constructive Chemical Graph Valence, Electroneutrality & Redox Stability Gates -/
+
+/-- Formal valence state of an atom node: bond-order degree `d_i`, element valence ceiling
+    `v_max(Z_i)` (e.g. C=4, N=3, O=2, F=1, B=3, P=5, S=6), and formal charge `q_i`. -/
+structure AtomValenceSpec where
+  degree       : Nat
+  maxValence   : Int
+  formalCharge : Int
+  deriving DecidableEq, Repr
+
+/-- Per-atom formal valence ceiling: `(d_i : Int) <= v_max(Z_i) + q_i`. -/
+def atomWithinValence (a : AtomValenceSpec) : Bool :=
+  decide ((a.degree : Int) ≤ a.maxValence + a.formalCharge)
+
+/-- Total bond-degree sum `\sum_i d_i` across all atoms in a molecular graph. -/
+def degreeSum : List AtomValenceSpec → Nat
+  | [] => 0
+  | a :: rest => a.degree + degreeSum rest
+
+/-- Universal formal valence check across a list of atoms. -/
+def allAtomsWithinValence : List AtomValenceSpec → Bool
+  | [] => true
+  | a :: rest => atomWithinValence a && allAtomsWithinValence rest
+
+/-- Closed-shell molecular graph summary pairing atom valence states with total bond-order sum `|E|`. -/
+structure ChemGraphSpec where
+  atoms             : List AtomValenceSpec
+  totalBondOrderSum : Nat
+  deriving DecidableEq, Repr
+
+/-- Decidable valence parity (`2|E| = \sum_i d_i` and `\sum_i d_i` even) & hypervalence gate. -/
+def checkValenceParityAndBounds (g : ChemGraphSpec) : Option RegimeViolation :=
+  firstViolation
+    [ (decide (degreeSum g.atoms % 2 == 0),
+        { repo := "lab-decide", rule := "even_degree_sum_singlet_parity",
+          detail := "odd bond-degree sum violates closed-shell singlet electron parity" }),
+      (decide (2 * g.totalBondOrderSum == degreeSum g.atoms),
+        { repo := "lab-decide", rule := "handshaking_bond_degree_balance",
+          detail := "twice total bond-order sum must equal sum of atomic bond degrees" }),
+      (allAtomsWithinValence g.atoms,
+        { repo := "lab-decide", rule := "formal_valence_ceiling",
+          detail := "atom bond degree exceeds formal valence ceiling v_max(Z_i) + q_i" }) ]
+
+theorem degreeSum_append (xs ys : List AtomValenceSpec) :
+    degreeSum (xs ++ ys) = degreeSum xs + degreeSum ys := by
+  induction xs with
+  | nil => simp [degreeSum]
+  | cons hd tl ih =>
+    simp only [List.cons_append, degreeSum, ih]
+    omega
+
+theorem allAtomsWithinValence_append (xs ys : List AtomValenceSpec) :
+    allAtomsWithinValence (xs ++ ys) = (allAtomsWithinValence xs && allAtomsWithinValence ys) := by
+  induction xs with
+  | nil => simp [allAtomsWithinValence]
+  | cons hd tl ih =>
+    simp [allAtomsWithinValence, ih, Bool.and_assoc]
+
+theorem allAtomsWithinValence_iff (xs : List AtomValenceSpec) :
+    allAtomsWithinValence xs = true ↔
+      ∀ a ∈ xs, (a.degree : Int) ≤ a.maxValence + a.formalCharge := by
+  induction xs with
+  | nil => simp [allAtomsWithinValence]
+  | cons hd tl ih =>
+    simp [allAtomsWithinValence, atomWithinValence, ih]
+
+theorem checkValenceParityAndBounds_ok_iff (g : ChemGraphSpec) :
+    checkValenceParityAndBounds g = none ↔
+      degreeSum g.atoms % 2 = 0 ∧
+      2 * g.totalBondOrderSum = degreeSum g.atoms ∧
+      (∀ a ∈ g.atoms, (a.degree : Int) ≤ a.maxValence + a.formalCharge) := by
+  unfold checkValenceParityAndBounds
+  simp [firstViolation_cons, firstViolation_nil, allAtomsWithinValence_iff]
+
+/-- Hard chemistry theorem 1: Any graph with an odd degree sum (impossible closed-shell radical
+    parity) OR any hypervalent atom (`d_i > v_max(Z_i) + q_i`) is provably rejected. -/
+theorem odd_degree_sum_or_hypervalent_rejected (g : ChemGraphSpec)
+    (hbad : degreeSum g.atoms % 2 = 1 ∨
+            ∃ a ∈ g.atoms, a.maxValence + a.formalCharge < (a.degree : Int)) :
+    checkValenceParityAndBounds g ≠ none := by
+  intro hok
+  rcases (checkValenceParityAndBounds_ok_iff g).mp hok with ⟨heven, _, hval⟩
+  rcases hbad with hodd | ⟨a, hmem, hhyp⟩
+  · omega
+  · have ha := hval a hmem
+    omega
+
+/-- Constructive BRICS/synthon fragment exposing one open attachment port atom alongside its
+    internal atoms and internal bond-order sum. -/
+structure SynthonFragment where
+  portAtom             : AtomValenceSpec
+  internalAtoms        : List AtomValenceSpec
+  internalBondOrderSum : Nat
+  deriving DecidableEq, Repr
+
+/-- Check that a synthon fragment has valid internal valence/handshaking and enough open valence
+    slack at `portAtom` to form a bond of multiplicity `bondOrder`. -/
+def synthonPortReady (f : SynthonFragment) (bondOrder : Nat) : Bool :=
+  let fragAtoms := f.portAtom :: f.internalAtoms
+  decide (1 ≤ bondOrder) &&
+  decide (2 * f.internalBondOrderSum == degreeSum fragAtoms) &&
+  allAtomsWithinValence f.internalAtoms &&
+  decide (((f.portAtom.degree + bondOrder : Nat) : Int) ≤
+          f.portAtom.maxValence + f.portAtom.formalCharge)
+
+/-- Couple two synthon fragments across their attachment ports with a bond of order `bondOrder`. -/
+def coupleFragments (f1 f2 : SynthonFragment) (bondOrder : Nat) : ChemGraphSpec :=
+  let p1 : AtomValenceSpec := { f1.portAtom with degree := f1.portAtom.degree + bondOrder }
+  let p2 : AtomValenceSpec := { f2.portAtom with degree := f2.portAtom.degree + bondOrder }
+  { atoms := (p1 :: f1.internalAtoms) ++ (p2 :: f2.internalAtoms)
+    totalBondOrderSum := f1.internalBondOrderSum + f2.internalBondOrderSum + bondOrder }
+
+/-- Hard chemistry theorem 2: Coupling two port-ready BRICS/synthon fragments across complementary
+    attachment ports preserves handshaking parity and all per-atom formal valence bounds by construction. -/
+theorem valid_fragment_coupling_preserves_valence (f1 f2 : SynthonFragment) (bondOrder : Nat)
+    (h1 : synthonPortReady f1 bondOrder = true)
+    (h2 : synthonPortReady f2 bondOrder = true) :
+    checkValenceParityAndBounds (coupleFragments f1 f2 bondOrder) = none := by
+  unfold synthonPortReady at h1 h2
+  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h1 h2
+  rcases h1 with ⟨⟨⟨_, hbond1⟩, hint1⟩, hport1⟩
+  rcases h2 with ⟨⟨⟨_, hbond2⟩, hint2⟩, hport2⟩
+  rw [checkValenceParityAndBounds_ok_iff]
+  simp only [coupleFragments, degreeSum_append, degreeSum] at hbond1 hbond2 ⊢
+  refine ⟨by omega, by omega, ?_⟩
+  rw [← allAtomsWithinValence_iff]
+  rw [allAtomsWithinValence_append]
+  simp only [allAtomsWithinValence, atomWithinValence, hint1, hint2,
+             Bool.and_true, Bool.and_eq_true, decide_eq_true_eq]
+  exact ⟨hport1, hport2⟩
+
+/-! ## 6. Electrolyte Electroneutrality & Electrochemical Stability Window Gate -/
+
+/-- Exact stoichiometric net charge `\sum_k n_k * q_k` for molar counts `ns` and ionic charges `qs`. -/
+def dotCharge : List Int → List Int → Int
+  | n :: ns, q :: qs => n * q + dotCharge ns qs
+  | _, _ => 0
+
+/-- Linear combination `\alpha * n_1 + \beta * n_2` of stoichiometric molar count vectors. -/
+def linCombCounts (alpha : Int) : List Int → Int → List Int → List Int
+  | x :: xs, beta, y :: ys => (alpha * x + beta * y) :: linCombCounts alpha xs beta ys
+  | _, _, _ => []
+
+/-- Multi-component electrolyte formulation with stoichiometric counts, formal ionic charges, and
+    effective solvent/salt electrochemical stability limits in millivolts (`mV`). -/
+structure ElectrolyteFormulationSpec where
+  stoichCounts  : List Int
+  charges       : List Int
+  homoEffMv     : Int
+  lumoEffMv     : Int
+  cellVoltageMv : Int
+  deriving DecidableEq, Repr
+
+/-- Decidable electrolyte gate enforcing non-negative stoichiometry, strict electroneutrality
+    `\sum_k n_k q_k = 0`, and electrochemical stability window `LUMO_eff - HOMO_eff >= \Delta V_cell`. -/
+def checkElectrolyteChargeAndRedoxGate (f : ElectrolyteFormulationSpec) : Option RegimeViolation :=
+  firstViolation
+    [ (decide (f.stoichCounts.length == f.charges.length),
+        { repo := "lab-decide", rule := "stoich_charge_dim_match",
+          detail := "stoichiometric count vector and ionic charge vector lengths must match" }),
+      (decide (∀ n ∈ f.stoichCounts, 0 ≤ n),
+        { repo := "lab-decide", rule := "nonnegative_molar_stoichiometry",
+          detail := "electrolyte component molar counts must be non-negative" }),
+      (decide (dotCharge f.stoichCounts f.charges == 0),
+        { repo := "lab-decide", rule := "strict_electroneutrality",
+          detail := "net ionic charge sum_k n_k * q_k is non-zero; macroscopic charge imbalance forbidden" }),
+      (decide (0 ≤ f.cellVoltageMv ∧ f.cellVoltageMv ≤ f.lumoEffMv - f.homoEffMv),
+        { repo := "lab-decide", rule := "electrochemical_redox_window",
+          detail := "effective LUMO - HOMO window is narrower than required cell operating voltage" }) ]
+
+theorem checkElectrolyteChargeAndRedoxGate_ok_iff (f : ElectrolyteFormulationSpec) :
+    checkElectrolyteChargeAndRedoxGate f = none ↔
+      f.stoichCounts.length = f.charges.length ∧
+      (∀ n ∈ f.stoichCounts, 0 ≤ n) ∧
+      dotCharge f.stoichCounts f.charges = 0 ∧
+      0 ≤ f.cellVoltageMv ∧
+      f.cellVoltageMv ≤ f.lumoEffMv - f.homoEffMv := by
+  unfold checkElectrolyteChargeAndRedoxGate
+  simp only [firstViolation_cons, firstViolation_nil, and_true, decide_eq_true_eq, beq_iff_eq]
+
+/-- Hard electrolyte theorem 1: Any charge-imbalanced formulation (`\sum_k n_k q_k != 0`) is rejected. -/
+theorem charge_imbalanced_formulation_rejected (f : ElectrolyteFormulationSpec)
+    (himbal : dotCharge f.stoichCounts f.charges ≠ 0) :
+    checkElectrolyteChargeAndRedoxGate f ≠ none := by
+  intro hok
+  have h0 := ((checkElectrolyteChargeAndRedoxGate_ok_iff f).mp hok).2.2.1
+  exact himbal h0
+
+/-- Hard electrolyte theorem 2: Any formulation with `LUMO_eff - HOMO_eff < \Delta V_cell` is rejected. -/
+theorem redox_unstable_formulation_rejected (f : ElectrolyteFormulationSpec)
+    (hwin : f.lumoEffMv - f.homoEffMv < f.cellVoltageMv) :
+    checkElectrolyteChargeAndRedoxGate f ≠ none := by
+  intro hok
+  have hw := ((checkElectrolyteChargeAndRedoxGate_ok_iff f).mp hok).2.2.2.2
+  omega
+
+/-- Bilinearity of `dotCharge` over stoichiometric linear combinations `\alpha n_1 + \beta n_2`. -/
+theorem dotCharge_linComb (alpha : Int) (n1 : List Int) (beta : Int) (n2 qs : List Int)
+    (hlen1 : n1.length = qs.length) (hlen2 : n2.length = qs.length) :
+    dotCharge (linCombCounts alpha n1 beta n2) qs =
+      alpha * dotCharge n1 qs + beta * dotCharge n2 qs := by
+  induction qs generalizing n1 n2 with
+  | nil =>
+    cases n1 with
+    | nil =>
+      cases n2 with
+      | nil =>
+        change (0 : Int) = alpha * 0 + beta * 0
+        rw [Int.mul_zero, Int.mul_zero, Int.add_zero]
+      | cons _ _ => cases hlen2
+    | cons _ _ => cases hlen1
+  | cons q qrest ih =>
+    cases n1 with
+    | nil => cases hlen1
+    | cons x1 xrest =>
+      cases n2 with
+      | nil => cases hlen2
+      | cons x2 yrest =>
+        have h1 : xrest.length = qrest.length := Nat.succ.inj hlen1
+        have h2 : yrest.length = qrest.length := Nat.succ.inj hlen2
+        change (alpha * x1 + beta * x2) * q + dotCharge (linCombCounts alpha xrest beta yrest) qrest =
+               alpha * (x1 * q + dotCharge xrest qrest) + beta * (x2 * q + dotCharge yrest qrest)
+        rw [ih xrest yrest h1 h2]
+        have hdist : (alpha * x1 + beta * x2) * q = alpha * (x1 * q) + beta * (x2 * q) := by
+          rw [Int.add_mul, Int.mul_assoc, Int.mul_assoc]
+        have hmul1 : alpha * (x1 * q + dotCharge xrest qrest) =
+            alpha * (x1 * q) + alpha * dotCharge xrest qrest := Int.mul_add _ _ _
+        have hmul2 : beta * (x2 * q + dotCharge yrest qrest) =
+            beta * (x2 * q) + beta * dotCharge yrest qrest := Int.mul_add _ _ _
+        rw [hdist, hmul1, hmul2, Int.add_assoc, Int.add_assoc,
+            Int.add_left_comm (beta * (x2 * q)) (alpha * dotCharge xrest qrest)]
+
+/-- Hard electrolyte theorem 3: Combining any two charge-neutral salt/solvent formulations
+    `\alpha n_1 + \beta n_2` preserves strict macroscopic electroneutrality (`\sum_k n_k q_k = 0`). -/
+theorem neutral_salt_combination_preserves_electroneutrality
+    (alpha beta : Int) (n1 n2 qs : List Int)
+    (hlen1 : n1.length = qs.length) (hlen2 : n2.length = qs.length)
+    (hneut1 : dotCharge n1 qs = 0) (hneut2 : dotCharge n2 qs = 0) :
+    dotCharge (linCombCounts alpha n1 beta n2) qs = 0 := by
+  rw [dotCharge_linComb alpha n1 beta n2 qs hlen1 hlen2, hneut1, hneut2,
+      Int.mul_zero, Int.mul_zero, Int.add_zero]
+
+/-! ## 7. Formal Pruning Completeness (Zero False Negatives + Strict Search Contraction) -/
+
+/-- Joint molecular & electrolyte candidate checked by the pre-surrogate formal chemistry filter. -/
+structure FormalCandidateSpec where
+  graph       : ChemGraphSpec
+  electrolyte : ElectrolyteFormulationSpec
+  deriving DecidableEq, Repr
+
+/-- Combined boolean pre-kernel gate `FormalChemGate x = true` iff both graph valence/parity
+    and electrolyte charge/redox laws hold with zero violations. -/
+def FormalChemGate (x : FormalCandidateSpec) : Bool :=
+  (checkValenceParityAndBounds x.graph).isNone &&
+  (checkElectrolyteChargeAndRedoxGate x.electrolyte).isNone
+
+/-- Prune all physically invalid (`FormalChemGate x = false`) candidates prior to surrogate scoring. -/
+def pruneCandidateSpace (pool : List FormalCandidateSpec) : List FormalCandidateSpec :=
+  pool.filter FormalChemGate
+
+theorem filter_length_lt_of_false_mem {α : Type} (p : α → Bool) (xs : List α)
+    (xBad : α) (hmem : xBad ∈ xs) (hfalse : p xBad = false) :
+    (xs.filter p).length < xs.length := by
+  induction xs with
+  | nil => cases hmem
+  | cons hd tl ih =>
+    rcases List.mem_cons.mp hmem with heq | htl
+    · subst heq
+      simp only [List.filter_cons, hfalse, Bool.false_eq_true, ↓reduceIte, List.length_cons]
+      have hle : (tl.filter p).length ≤ tl.length := List.length_filter_le p tl
+      omega
+    · have hlt := ih htl
+      cases hp : p hd <;> simp only [List.filter_cons, hp, Bool.false_eq_true, ↓reduceIte, List.length_cons] <;> omega
+
+/-- Master Discovery Pruning Completeness Theorem:
+    If an unknown optimal candidate `xStar ∈ pool` satisfies physical laws (`FormalChemGate xStar = true`)
+    and `pool` contains at least one physically invalid candidate (`FormalChemGate xBad = false`),
+    then `pruneCandidateSpace pool`:
+    1. **Never eliminates `xStar`** (`0` false negatives: `xStar ∈ pruneCandidateSpace pool`),
+    2. **Retains only physically valid candidates** (`∀ y ∈ pruneCandidateSpace pool, FormalChemGate y = true`),
+    3. **Strictly contracts the candidate search space** (`(pruneCandidateSpace pool).length < pool.length`). -/
+theorem formal_pruning_completeness
+    (pool : List FormalCandidateSpec)
+    (xStar xBad : FormalCandidateSpec)
+    (hStarMem : xStar ∈ pool)
+    (hStarValid : FormalChemGate xStar = true)
+    (hBadMem : xBad ∈ pool)
+    (hBadInvalid : FormalChemGate xBad = false) :
+    xStar ∈ pruneCandidateSpace pool ∧
+    (∀ y ∈ pruneCandidateSpace pool, FormalChemGate y = true) ∧
+    (pruneCandidateSpace pool).length < pool.length := by
+  unfold pruneCandidateSpace
+  refine ⟨List.mem_filter.mpr ⟨hStarMem, hStarValid⟩, ?_, ?_⟩
+  · intro y hy
+    exact (List.mem_filter.mp hy).2
+  · exact filter_length_lt_of_false_mem FormalChemGate pool xBad hBadMem hBadInvalid
+
+/-- Global optimum preservation corollary: for any scalar physical objective `obj` (e.g., ionic
+    conductivity or Pareto scalarization), if `xStar` is optimal over valid candidates in `pool`,
+    `xStar` remains present and globally optimal over `pruneCandidateSpace pool`. -/
+theorem formal_pruning_preserves_global_optimum
+    (pool : List FormalCandidateSpec)
+    (obj : FormalCandidateSpec → Int)
+    (xStar : FormalCandidateSpec)
+    (hStarMem : xStar ∈ pool)
+    (hStarValid : FormalChemGate xStar = true)
+    (hOpt : ∀ y ∈ pool, FormalChemGate y = true → obj y ≤ obj xStar) :
+    xStar ∈ pruneCandidateSpace pool ∧
+    (∀ y ∈ pruneCandidateSpace pool, obj y ≤ obj xStar) := by
+  unfold pruneCandidateSpace
+  refine ⟨List.mem_filter.mpr ⟨hStarMem, hStarValid⟩, ?_⟩
+  intro y hy
+  rcases List.mem_filter.mp hy with ⟨hymem, hyval⟩
+  exact hOpt y hymem hyval
+
+/-! ## 8. Compile-Time `#guard` Witnesses for Molecular & Electrolyte Discovery Gates -/
+
+-- Ethylene carbonate (`C3H4O3`: 3 C deg 4, 3 O deg 2, 4 H deg 1 -> sum deg = 22, |E| = 11) -> OK
+def demoECGraph : ChemGraphSpec :=
+  { atoms := [ { degree := 4, maxValence := 4, formalCharge := 0 },
+               { degree := 4, maxValence := 4, formalCharge := 0 },
+               { degree := 4, maxValence := 4, formalCharge := 0 },
+               { degree := 2, maxValence := 2, formalCharge := 0 },
+               { degree := 2, maxValence := 2, formalCharge := 0 },
+               { degree := 2, maxValence := 2, formalCharge := 0 },
+               { degree := 1, maxValence := 1, formalCharge := 0 },
+               { degree := 1, maxValence := 1, formalCharge := 0 },
+               { degree := 1, maxValence := 1, formalCharge := 0 },
+               { degree := 1, maxValence := 1, formalCharge := 0 } ]
+    totalBondOrderSum := 11 }
+
+#guard (checkValenceParityAndBounds demoECGraph).isNone == true
+
+-- Pentavalent neutral carbon (`degree := 5 > maxValence := 4`) -> REJECTED
+#guard (checkValenceParityAndBounds
+         { atoms := [ { degree := 5, maxValence := 4, formalCharge := 0 },
+                      { degree := 1, maxValence := 1, formalCharge := 0 },
+                      { degree := 1, maxValence := 1, formalCharge := 0 },
+                      { degree := 1, maxValence := 1, formalCharge := 0 },
+                      { degree := 1, maxValence := 1, formalCharge := 0 },
+                      { degree := 1, maxValence := 1, formalCharge := 0 } ]
+           totalBondOrderSum := 5 }).isSome == true
+
+-- Odd degree sum radical fragment (`sum deg = 7`) -> REJECTED
+#guard (checkValenceParityAndBounds
+         { atoms := [ { degree := 3, maxValence := 4, formalCharge := 0 },
+                      { degree := 1, maxValence := 1, formalCharge := 0 },
+                      { degree := 1, maxValence := 1, formalCharge := 0 },
+                      { degree := 2, maxValence := 2, formalCharge := 0 } ]
+           totalBondOrderSum := 3 }).isSome == true
+
+-- Constructive coupling of two port-ready methyl/fluoroethoxy synthons -> OK by construction
+def demoSynthonA : SynthonFragment :=
+  { portAtom := { degree := 3, maxValence := 4, formalCharge := 0 }
+    internalAtoms := [ { degree := 1, maxValence := 1, formalCharge := 0 },
+                       { degree := 1, maxValence := 1, formalCharge := 0 },
+                       { degree := 1, maxValence := 1, formalCharge := 0 } ]
+    internalBondOrderSum := 3 }
+
+def demoSynthonB : SynthonFragment :=
+  { portAtom := { degree := 1, maxValence := 2, formalCharge := 0 }
+    internalAtoms := [ { degree := 4, maxValence := 4, formalCharge := 0 },
+                       { degree := 1, maxValence := 1, formalCharge := 0 },
+                       { degree := 1, maxValence := 1, formalCharge := 0 },
+                       { degree := 1, maxValence := 1, formalCharge := 0 } ]
+    internalBondOrderSum := 4 }
+
+#guard synthonPortReady demoSynthonA 1 == true
+#guard synthonPortReady demoSynthonB 1 == true
+#guard (checkValenceParityAndBounds (coupleFragments demoSynthonA demoSynthonB 1)).isNone == true
+
+-- Charge-balanced 1.2 M LiFSI + 0.3 M LiDFOB in fluorinated ether (window 5100 mV >= 4600 mV) -> OK
+def demoValidElectrolyte : ElectrolyteFormulationSpec :=
+  { stoichCounts  := [1500, 1200, 300, 8000]  -- Li+, FSI-, DFOB-, neutral solvent (mM)
+    charges       := [1, -1, -1, 0]
+    homoEffMv     := -6200
+    lumoEffMv     := -1100
+    cellVoltageMv := 4600 }
+
+#guard (checkElectrolyteChargeAndRedoxGate demoValidElectrolyte).isNone == true
+
+-- Charge-imbalanced formulation (`1500 * (+1) + 1000 * (-1) != 0`) -> REJECTED
+#guard (checkElectrolyteChargeAndRedoxGate
+         { demoValidElectrolyte with stoichCounts := [1500, 1000, 300, 8000] }).isSome == true
+
+-- Narrow redox window (`4200 mV < 4600 mV` high-voltage cathode target) -> REJECTED
+#guard (checkElectrolyteChargeAndRedoxGate
+         { demoValidElectrolyte with lumoEffMv := -2000 }).isSome == true
+
+-- Pruning candidate pool retains valid optimum and rejects hypervalent/charge-imbalanced candidates
+#guard (pruneCandidateSpace
+         [ { graph := demoECGraph, electrolyte := demoValidElectrolyte },
+           { graph := demoECGraph,
+             electrolyte := { demoValidElectrolyte with stoichCounts := [1500, 900, 300, 8000] } } ]).length == 1
+
 end LabDecideLean
