@@ -23,3 +23,17 @@ import LabDecideLean
 #print axioms LabDecideLean.certified_hop_annular_bounds
 #print axioms LabDecideLean.certified_chain_annular_span
 #print axioms LabDecideLean.exploitation_after_chain_sound
+#print axioms LabDecideLean.degreeSum_append
+#print axioms LabDecideLean.allAtomsWithinValence_append
+#print axioms LabDecideLean.allAtomsWithinValence_iff
+#print axioms LabDecideLean.checkValenceParityAndBounds_ok_iff
+#print axioms LabDecideLean.odd_degree_sum_or_hypervalent_rejected
+#print axioms LabDecideLean.valid_fragment_coupling_preserves_valence
+#print axioms LabDecideLean.checkElectrolyteChargeAndRedoxGate_ok_iff
+#print axioms LabDecideLean.charge_imbalanced_formulation_rejected
+#print axioms LabDecideLean.redox_unstable_formulation_rejected
+#print axioms LabDecideLean.dotCharge_linComb
+#print axioms LabDecideLean.neutral_salt_combination_preserves_electroneutrality
+#print axioms LabDecideLean.filter_length_lt_of_false_mem
+#print axioms LabDecideLean.formal_pruning_completeness
+#print axioms LabDecideLean.formal_pruning_preserves_global_optimum

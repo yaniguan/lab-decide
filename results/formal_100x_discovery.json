@@ -1,0 +1,80 @@
+{
+  "benchmark_schema": "lab-decide/formal-100x-discovery/v1",
+  "combinatorial_space": {
+    "total_candidates": 270000,
+    "formal_valid_candidates": 7592,
+    "formal_pruned_candidates": 262408,
+    "formal_pruned_fraction": 0.971881,
+    "kernel_median_wall_ms": 5.7256,
+    "kernel_us_per_candidate": 0.0212,
+    "top_pareto_tier_size": 162,
+    "top_pareto_fraction": 0.0006,
+    "target_pareto_utility_threshold": 19.2956,
+    "global_optimum": {
+      "candidate_idx": 112503,
+      "core_scaffold": "difluoro_dioxolane_core+methyl+methyl|1.1M_LiFSI_0.2M_LiDFOB|lhce_tfee_40pct",
+      "conductivity_ms_cm": 20.525,
+      "viscosity_cp": 1.163,
+      "stability_window_v": 5.87,
+      "pareto_utility": 23.0189
+    }
+  },
+  "completeness_verification": {
+    "top_optima_count": 162,
+    "top_optima_eliminated_by_kernel": 0,
+    "pruned_audit_sample_size": 1500,
+    "pruned_audit_false_negatives": 0
+  },
+  "methods": {
+    "unguided_random_search": {
+      "n_seeds": 6,
+      "hit_rate": 1.0,
+      "mean_oracle_evals_to_hit": 1304.17,
+      "median_oracle_evals_to_hit": 1059.5,
+      "mean_wall_clock_seconds": 4.9885,
+      "median_wall_clock_seconds": 4.23533,
+      "mean_best_conductivity_ms_cm": 17.83,
+      "mean_best_viscosity_cp": 1.403,
+      "mean_best_window_v": 6.018
+    },
+    "unguided_bo_ucb": {
+      "n_seeds": 6,
+      "hit_rate": 0.0,
+      "mean_oracle_evals_to_hit": 1800.0,
+      "median_oracle_evals_to_hit": 1800.0,
+      "mean_wall_clock_seconds": 11.24365,
+      "median_wall_clock_seconds": 11.8493,
+      "mean_best_conductivity_ms_cm": 13.539,
+      "mean_best_viscosity_cp": 1.718,
+      "mean_best_window_v": 5.793
+    },
+    "formal_mcts_try_again5_conformal_dpp": {
+      "n_seeds": 6,
+      "hit_rate": 1.0,
+      "mean_oracle_evals_to_hit": 5.33,
+      "median_oracle_evals_to_hit": 3.5,
+      "mean_wall_clock_seconds": 0.04015,
+      "median_wall_clock_seconds": 0.02875,
+      "mean_best_conductivity_ms_cm": 17.329,
+      "mean_best_viscosity_cp": 1.466,
+      "mean_best_window_v": 6.119
+    }
+  },
+  "speedups": {
+    "oracle_eval_reduction_vs_random": 244.68,
+    "oracle_eval_reduction_vs_unguided_bo": 337.71,
+    "wall_clock_speedup_vs_random": 124.25,
+    "wall_clock_speedup_vs_unguided_bo": 280.04
+  },
+  "try_again_at_5_self_correction": {
+    "n_ood_proposals": 500,
+    "pass_at_1_valid_novel_hits": 7,
+    "try_again_at_5_valid_novel_hits": 420,
+    "pass_at_1_hit_rate": 0.014,
+    "try_again_at_5_hit_rate": 0.84,
+    "relative_hit_rate_lift_pct": 5900.0,
+    "absolute_hit_rate_lift_pp": 82.6,
+    "formal_repairs_succeeded": 490,
+    "mean_repair_attempts": 2.076
+  }
+}
