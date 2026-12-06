@@ -9,7 +9,7 @@ Compares:
    `< 2 us/candidate`, `0` false negatives) + Constructive Synthon-Grammar MCTS + `Try-Again@5`
    counterexample self-correction + Split-Conformal Epistemic UCB + DPP batch diversity.
 
-Writes deterministic measured metrics to `results/formal_100x_discovery.json`.
+Writes deterministic measured metrics to `results/formal_molecular_discovery.json`.
 """
 from __future__ import annotations
 
@@ -384,7 +384,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--out",
         type=Path,
-        default=REPO_ROOT / "results" / "formal_100x_discovery.json",
+        default=REPO_ROOT / "results" / "formal_molecular_discovery.json",
         help="Output JSON report path.",
     )
     args = parser.parse_args(argv)

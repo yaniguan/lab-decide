@@ -39,13 +39,13 @@ Sections 5-8 of `lean/LabDecideLean.lean` extend `LabDecideLean` from 23 to **37
 3. **`SynthonGrammarMCTS` + Split-Conformal Epistemic UCB**: Combines PUCT exploration over unseen OOD fluorinated dioxolane, sulfamoyl ether, sulfone ether, and borate scaffolds with finite-sample conformal quantiles (`conformal_rank` / `conformal_quantile`).
 4. **Determinantal Point Process (`dpp_diverse_batch_select`)**: Greedy Schur-complement $\log\det$ batch selector over bit-packed 64-bit structural/formulation fingerprints.
 
-## 4. Measured Benchmark Results (`results/formal_100x_discovery.json`)
+## 4. Measured Benchmark Results (`results/formal_molecular_discovery.json`)
 
 Reproduce via:
 
 ```bash
 python -m lab_decide.formal_discovery --json
-python benchmarks/formal_100x_discovery_bench.py
+python benchmarks/formal_molecular_discovery_bench.py
 ```
 
 Measured over the **270,000-candidate** combinatorial high-voltage (`> 4.6 V`) electrolyte discovery space (`6` independent seeds, all warm-started from the same `12` in-domain carbonate/glyme `1.0 M LiPF6` historical formulations, targeting the top `0.06%` = `162` global Pareto optima):
