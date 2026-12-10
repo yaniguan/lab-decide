@@ -1,0 +1,577 @@
+{
+  "issues": [
+    42,
+    43
+  ],
+  "alpha": 0.1,
+  "n_seeds": 10,
+  "rounds": 6,
+  "batch_size": 8,
+  "datasets": {
+    "esol_delaney": {
+      "random": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.8938,
+          "median_width": 4.4775,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.9375,
+          0.8375,
+          0.875,
+          0.9375,
+          0.875,
+          0.9
+        ],
+        "mean_cumulative_top3pct_hits": 1.6,
+        "mean_final_simple_regret": 0.6047
+      },
+      "greedy": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.9854,
+          "median_width": 4.1676,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.975,
+          1.0,
+          1.0,
+          0.975,
+          1.0,
+          0.9625
+        ],
+        "mean_cumulative_top3pct_hits": 12.4,
+        "mean_final_simple_regret": 0.0034
+      },
+      "tr_conformal_ei": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.975,
+          "median_width": 4.2141,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.925,
+          0.95,
+          0.9875,
+          1.0,
+          0.9875,
+          1.0
+        ],
+        "mean_cumulative_top3pct_hits": 8.8,
+        "mean_final_simple_regret": 0.1064
+      },
+      "tr_conformal_ucb": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.9812,
+          "median_width": 4.172,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.95,
+          1.0,
+          0.975,
+          0.975,
+          0.9875,
+          1.0
+        ],
+        "mean_cumulative_top3pct_hits": 9.7,
+        "mean_final_simple_regret": 0.0134
+      },
+      "tr_plate_qei": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.9354,
+          "median_width": 4.0816,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.825,
+          0.9625,
+          0.925,
+          0.9875,
+          0.95,
+          0.9625
+        ],
+        "mean_cumulative_top3pct_hits": 13.3,
+        "mean_final_simple_regret": 0.0034
+      },
+      "softmax_ucb_T0.25": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.9771,
+          "median_width": 4.5038,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.9875,
+          0.9375,
+          0.95,
+          0.9875,
+          1.0,
+          1.0
+        ],
+        "mean_cumulative_top3pct_hits": 7.6,
+        "mean_final_simple_regret": 0.0544,
+        "fcs_cumulative": {
+          "n": 480,
+          "coverage": 0.9271,
+          "median_width": 3.3164,
+          "infinite_fraction": 0.1896
+        }
+      },
+      "softmax_ucb_T1.0": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.9417,
+          "median_width": 4.4498,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.9375,
+          0.925,
+          0.9625,
+          0.95,
+          0.9375,
+          0.9375
+        ],
+        "mean_cumulative_top3pct_hits": 3.0,
+        "mean_final_simple_regret": 0.4694,
+        "fcs_cumulative": {
+          "n": 480,
+          "coverage": 0.8958,
+          "median_width": 3.8475,
+          "infinite_fraction": 0.0
+        }
+      },
+      "softmax_ucb_T4.0": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.8958,
+          "median_width": 4.4174,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.9,
+          0.8375,
+          0.9125,
+          0.95,
+          0.85,
+          0.925
+        ],
+        "mean_cumulative_top3pct_hits": 1.6,
+        "mean_final_simple_regret": 0.6064,
+        "fcs_cumulative": {
+          "n": 480,
+          "coverage": 0.8958,
+          "median_width": 4.2437,
+          "infinite_fraction": 0.0
+        }
+      },
+      "conformal_selection": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.9313,
+          "median_width": 4.0995,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.85,
+          0.9375,
+          0.9125,
+          0.9875,
+          0.925,
+          0.975
+        ],
+        "mean_cumulative_top3pct_hits": 13.2,
+        "mean_final_simple_regret": 0.0034,
+        "selection": {
+          "round1_mean_selected": 8.5,
+          "round1_mean_wells_filled_by_bh": 0.8,
+          "mean_realized_fdr_all_rounds": 0.0141,
+          "max_seed_round1_realized_fdr": 0.8471
+        }
+      }
+    },
+    "direct_arylation_shields": {
+      "random": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.8833,
+          "median_width": 54.0478,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.825,
+          0.9375,
+          0.875,
+          0.8625,
+          0.9,
+          0.9
+        ],
+        "mean_cumulative_top3pct_hits": 2.5,
+        "mean_final_simple_regret": 9.381
+      },
+      "greedy": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.7688,
+          "median_width": 68.2435,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.675,
+          0.725,
+          0.8625,
+          0.6625,
+          0.8375,
+          0.85
+        ],
+        "mean_cumulative_top3pct_hits": 12.1,
+        "mean_final_simple_regret": 6.041
+      },
+      "tr_conformal_ei": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.7521,
+          "median_width": 73.2683,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.625,
+          0.775,
+          0.8625,
+          0.775,
+          0.6875,
+          0.7875
+        ],
+        "mean_cumulative_top3pct_hits": 11.2,
+        "mean_final_simple_regret": 4.658
+      },
+      "tr_conformal_ucb": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.7708,
+          "median_width": 67.3174,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.625,
+          0.825,
+          0.8375,
+          0.825,
+          0.7625,
+          0.75
+        ],
+        "mean_cumulative_top3pct_hits": 13.8,
+        "mean_final_simple_regret": 2.799
+      },
+      "tr_plate_qei": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.6708,
+          "median_width": 63.1293,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.3375,
+          0.6125,
+          0.775,
+          0.75,
+          0.7375,
+          0.8125
+        ],
+        "mean_cumulative_top3pct_hits": 20.1,
+        "mean_final_simple_regret": 1.115
+      },
+      "softmax_ucb_T0.25": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.8375,
+          "median_width": 70.235,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.875,
+          0.725,
+          0.7875,
+          0.8125,
+          0.9375,
+          0.8875
+        ],
+        "mean_cumulative_top3pct_hits": 11.2,
+        "mean_final_simple_regret": 1.542,
+        "fcs_cumulative": {
+          "n": 480,
+          "coverage": 0.8729,
+          "median_width": 85.0846,
+          "infinite_fraction": 0.2979
+        }
+      },
+      "softmax_ucb_T1.0": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.8583,
+          "median_width": 65.1044,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.9125,
+          0.8625,
+          0.9125,
+          0.8625,
+          0.7625,
+          0.8375
+        ],
+        "mean_cumulative_top3pct_hits": 4.0,
+        "mean_final_simple_regret": 8.285,
+        "fcs_cumulative": {
+          "n": 480,
+          "coverage": 0.9208,
+          "median_width": 88.474,
+          "infinite_fraction": 0.0
+        }
+      },
+      "softmax_ucb_T4.0": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.8833,
+          "median_width": 57.4945,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.9125,
+          0.925,
+          0.8875,
+          0.8625,
+          0.825,
+          0.8875
+        ],
+        "mean_cumulative_top3pct_hits": 1.9,
+        "mean_final_simple_regret": 10.371,
+        "fcs_cumulative": {
+          "n": 480,
+          "coverage": 0.8938,
+          "median_width": 82.7173,
+          "infinite_fraction": 0.0
+        }
+      },
+      "conformal_selection": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.6833,
+          "median_width": 63.3749,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.4,
+          0.6125,
+          0.7375,
+          0.775,
+          0.7625,
+          0.8125
+        ],
+        "mean_cumulative_top3pct_hits": 19.9,
+        "mean_final_simple_regret": 1.115,
+        "selection": {
+          "round1_mean_selected": 5.8,
+          "round1_mean_wells_filled_by_bh": 0.8,
+          "mean_realized_fdr_all_rounds": 0.0167,
+          "max_seed_round1_realized_fdr": 1.0
+        }
+      }
+    },
+    "buchwald_hartwig_doyle": {
+      "random": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.925,
+          "median_width": 50.8127,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.925,
+          0.9,
+          0.9,
+          0.8875,
+          0.9875,
+          0.95
+        ],
+        "mean_cumulative_top3pct_hits": 1.3,
+        "mean_final_simple_regret": 9.826
+      },
+      "greedy": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.9938,
+          "median_width": 40.4357,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          1.0,
+          1.0,
+          1.0,
+          0.9875,
+          1.0,
+          0.975
+        ],
+        "mean_cumulative_top3pct_hits": 24.2,
+        "mean_final_simple_regret": 0.8532
+      },
+      "tr_conformal_ei": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.9604,
+          "median_width": 54.314,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.9875,
+          0.95,
+          0.9625,
+          0.9625,
+          0.9875,
+          0.9125
+        ],
+        "mean_cumulative_top3pct_hits": 11.8,
+        "mean_final_simple_regret": 1.6533
+      },
+      "tr_conformal_ucb": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.9938,
+          "median_width": 41.3833,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          1.0,
+          1.0,
+          1.0,
+          0.9625,
+          1.0,
+          1.0
+        ],
+        "mean_cumulative_top3pct_hits": 23.7,
+        "mean_final_simple_regret": 0.8532
+      },
+      "tr_plate_qei": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.9812,
+          "median_width": 40.3615,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.975,
+          0.9875,
+          0.9625,
+          1.0,
+          1.0,
+          0.9625
+        ],
+        "mean_cumulative_top3pct_hits": 29.5,
+        "mean_final_simple_regret": 0.5621
+      },
+      "softmax_ucb_T0.25": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.9563,
+          "median_width": 51.0369,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.975,
+          0.9625,
+          0.9625,
+          0.9625,
+          0.9375,
+          0.9375
+        ],
+        "mean_cumulative_top3pct_hits": 15.8,
+        "mean_final_simple_regret": 0.8443,
+        "fcs_cumulative": {
+          "n": 480,
+          "coverage": 0.8792,
+          "median_width": 44.5484,
+          "infinite_fraction": 0.0521
+        }
+      },
+      "softmax_ucb_T1.0": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.9187,
+          "median_width": 53.5609,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.95,
+          0.925,
+          0.925,
+          0.9,
+          0.8625,
+          0.95
+        ],
+        "mean_cumulative_top3pct_hits": 5.1,
+        "mean_final_simple_regret": 2.6743,
+        "fcs_cumulative": {
+          "n": 480,
+          "coverage": 0.9229,
+          "median_width": 58.9174,
+          "infinite_fraction": 0.0
+        }
+      },
+      "softmax_ucb_T4.0": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.8917,
+          "median_width": 52.2099,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.925,
+          0.8875,
+          0.8375,
+          0.9375,
+          0.8375,
+          0.925
+        ],
+        "mean_cumulative_top3pct_hits": 2.4,
+        "mean_final_simple_regret": 6.776,
+        "fcs_cumulative": {
+          "n": 480,
+          "coverage": 0.8938,
+          "median_width": 56.946,
+          "infinite_fraction": 0.0
+        }
+      },
+      "conformal_selection": {
+        "cumulative": {
+          "n": 480,
+          "coverage": 0.9812,
+          "median_width": 40.6968,
+          "infinite_fraction": 0.0
+        },
+        "per_round_coverage": [
+          0.975,
+          0.9875,
+          0.9625,
+          1.0,
+          1.0,
+          0.9625
+        ],
+        "mean_cumulative_top3pct_hits": 29.1,
+        "mean_final_simple_regret": 0.5621,
+        "selection": {
+          "round1_mean_selected": 13.9,
+          "round1_mean_wells_filled_by_bh": 1.6,
+          "mean_realized_fdr_all_rounds": 0.0191,
+          "max_seed_round1_realized_fdr": 0.7093
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 758.8
+}
