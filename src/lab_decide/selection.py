@@ -34,7 +34,7 @@ def conformal_selection_pvalues(
     The score is ``V(x, y) = y - mu(x)``; the test score uses ``c - mu(x)``.
     With ``clipped=True`` calibration points with ``y > c`` get score ``+inf``
     (the clipped score of the paper), which keeps validity and adds power.
-    ``p_j = (1 + #{i : V_i < V_hat_j}) / (n + 1)``; ties are broken
+    ``p_j = (1 + #{i : V_i <= V_hat_j}) / (n + 1)``; ties are broken
     conservatively.
     """
     y = np.asarray(y_cal, dtype=np.float64)
@@ -47,8 +47,8 @@ def conformal_selection_pvalues(
         v_cal = np.where(y > threshold, np.inf, float(threshold) - mc)
     v_test = float(threshold) - mt
     v_sorted = np.sort(v_cal)
-    n_less = np.searchsorted(v_sorted, v_test, side="left")
-    return (1.0 + n_less) / (y.size + 1.0)
+    n_le = np.searchsorted(v_sorted, v_test, side="right")
+    return (1.0 + n_le) / (y.size + 1.0)
 
 
 def benjamini_hochberg(pvalues: Sequence[float] | np.ndarray, q: float) -> np.ndarray:

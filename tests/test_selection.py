@@ -110,3 +110,17 @@ def test_fcs_halfwidth_upweights_high_acquisition_scores():
 
 def test_fcs_halfwidth_infinite_when_test_weight_dominates():
     assert np.isinf(fcs_weighted_halfwidth(np.ones(5), np.zeros(5), 50.0, 0.1))
+
+
+def test_conformal_selection_breaks_ties_conservatively():
+    """Issue #45: constant predictor with ties must not suffer FDR inflation."""
+    rng = np.random.default_rng(0)
+    y_cal = rng.normal(size=100)
+    thr = float(np.quantile(y_cal, 0.9))
+    mu_cal = np.zeros(100)
+    mu_test = np.zeros(500)
+    pvals = conformal_selection_pvalues(y_cal, mu_cal, mu_test, threshold=thr, clipped=True)
+    # All non-exceeding cal points tie with test score -> pvals must be >= 0.9
+    assert float(np.min(pvals)) >= 0.85
+    res = conformal_select(y_cal, mu_cal, mu_test, threshold=thr, q=0.1, clipped=True)
+    assert res.selected.size == 0
