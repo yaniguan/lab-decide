@@ -374,3 +374,54 @@ def run_benchmark(
             "winkler_efficiency_score": round(float(np.mean(aci_winkler)), 4),
         },
     }
+
+
+@dataclass(frozen=True)
+class ConformalAssumptionProvenance:
+    """Explicit ProtoIR v1 provenance record surfacing exchangeability as a tacit assumption."""
+
+    provenance_kind: str  # aligned with ProtoIR v1 ProvenanceKindV1.EMPIRICAL_ORACLE
+    assumption_tag: str
+    exchangeability_assumed: bool
+    finite_sample_rank_valid: bool
+    abstained: bool
+    scaffold_id: str
+    alpha_used: float
+    n_calib_bucket: int
+    pooled_fallback: bool
+    note: str
+
+
+def build_conformal_provenance(
+    pred: ACIIntervalPrediction,
+    *,
+    exchangeability_assumed: bool = True,
+    alpha_target: float | None = None,
+) -> ConformalAssumptionProvenance:
+    """Attach explicit ProtoIR v1 empirical-oracle assumption metadata to a conformal interval."""
+    if pred.abstained:
+        assumption_tag = "insufficient_calibration_support_abstained"
+        note = "Calibration bucket size cannot satisfy finite-sample rank; prediction abstains fail-closed."
+        rank_valid = False
+    elif exchangeability_assumed:
+        assumption_tag = "static_exchangeability_assumed"
+        note = "Finite-sample coverage requires exchangeability; unmodeled reagent/temp drift voids guarantee."
+        rank_valid = True
+    else:
+        assumption_tag = "online_aci_drift_adapted"
+        note = "Online Adaptive Conformal Inference adjusts alpha_t under distribution shift (long-run empirical bound)."
+        rank_valid = True
+    if alpha_target is not None and not (0.0 < alpha_target < 1.0):
+        raise ValueError("alpha_target must lie strictly in (0, 1)")
+    return ConformalAssumptionProvenance(
+        provenance_kind="EMPIRICAL_ORACLE",
+        assumption_tag=assumption_tag,
+        exchangeability_assumed=bool(exchangeability_assumed),
+        finite_sample_rank_valid=rank_valid,
+        abstained=pred.abstained,
+        scaffold_id=pred.scaffold_id,
+        alpha_used=float(pred.alpha_used),
+        n_calib_bucket=int(pred.n_calib_bucket),
+        pooled_fallback=bool(pred.pooled_fallback),
+        note=note,
+    )
