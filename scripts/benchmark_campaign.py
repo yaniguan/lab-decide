@@ -15,13 +15,22 @@ Methods evaluated each round (`pick batch -> reveal y -> refit & recalibrate`):
 - `lightgbm_cqr_ucb` (LightGBM + CQR-r unconstrained UCB)
 - `lightgbm_cqr_tr_ucb` (LightGBM + CQR-r trust-region UCB)
 
+Final simple regret saturates once most arms find the pool optimum, so the campaign also reports
+metrics that keep separating methods (#47): the area under the best-so-far regret curve
+(`auc_simple_regret`, the mean simple regret across rounds), the round at which the pool optimum
+was first reached, cumulative top-1% / top-3% hits, and a paired per-seed sign test of AUC regret
+against `greedy`. Starting train fractions are deliberately small so final regret is not zero for
+most arms.
+
 Writes `results/campaign_benchmark.json` and exposes `render_campaign_markdown(payload)` so the
-`README.md` sequential campaign table and winner statement are generated directly from JSON.
+`README.md` sequential campaign table and verdict lines are generated directly from JSON. Ties on
+mean final simple regret are reported as ties: no single winner is named.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 import time
@@ -46,11 +55,16 @@ from lab_decide.datasets import (  # noqa: E402
 
 DEFAULT_OUTPUT_PATH = REPO_ROOT / "results" / "campaign_benchmark.json"
 
+# Small starting train fractions (#47): with 0.15 train the pool optimum was found by most arms
+# within 6 x 8 picks, so final simple regret was exactly tied and could not separate methods.
 CAMPAIGN_DATASETS: tuple[tuple[str, str, str, str, tuple[float, float, float, float]], ...] = (
-    ("esol_delaney", "descriptors", "euclidean", "gbdt", (0.15, 0.55, 0.15, 0.15)),
-    ("direct_arylation_shields", "onehot_morgan", "mahalanobis", "hist_gbdt", (0.15, 0.55, 0.15, 0.15)),
-    ("buchwald_hartwig_doyle", "onehot_morgan", "mahalanobis", "hist_gbdt", (0.10, 0.60, 0.15, 0.15)),
+    ("esol_delaney", "descriptors", "euclidean", "gbdt", (0.06, 0.74, 0.10, 0.10)),
+    ("direct_arylation_shields", "onehot_morgan", "mahalanobis", "hist_gbdt", (0.04, 0.80, 0.08, 0.08)),
+    ("buchwald_hartwig_doyle", "onehot_morgan", "mahalanobis", "hist_gbdt", (0.03, 0.81, 0.08, 0.08)),
 )
+
+TRUST_REGION_METHODS: tuple[str, ...] = ("tr_conformal_ucb", "tr_conformal_ei", "lightgbm_cqr_tr_ucb")
+REGRET_TIE_TOL = 1e-9
 
 
 def _mean_sd(vals: Sequence[float]) -> dict[str, float]:
@@ -61,6 +75,47 @@ def _mean_sd(vals: Sequence[float]) -> dict[str, float]:
 
 def _fmt_pm(stat: Mapping[str, Any], prec: int = 3) -> str:
     return f"{float(stat['mean']):.{prec}f} +- {float(stat['sd']):.{prec}f}"
+
+
+def sign_test_pvalue(wins: int, losses: int) -> float:
+    """Two-sided exact sign-test p-value for `wins` vs `losses` decisive paired comparisons."""
+    n = int(wins) + int(losses)
+    if n == 0:
+        return 1.0
+    k = min(int(wins), int(losses))
+    tail = sum(math.comb(n, i) for i in range(k + 1)) / float(2**n)
+    return min(1.0, round(2.0 * tail, 6))
+
+
+def summarize_seed_history(
+    history: Sequence[Mapping[str, Any]],
+    *,
+    rounds: int,
+    top1_cutoff: float,
+    top3_cutoff: float,
+    maximize: bool,
+) -> dict[str, Any]:
+    """Per-seed campaign metrics that do not saturate when final simple regret hits zero."""
+    regrets = [float(row["simple_regret"]) for row in history]
+    acquired = [float(v) for row in history for v in row.get("round_acquired_y", [])]
+    acq = np.asarray(acquired, dtype=np.float64)
+    if maximize:
+        top1 = int(np.sum(acq >= top1_cutoff))
+        top3 = int(np.sum(acq >= top3_cutoff))
+    else:
+        top1 = int(np.sum(acq <= top1_cutoff))
+        top3 = int(np.sum(acq <= top3_cutoff))
+    hit_rounds = [int(row["round"]) for row in history if float(row["simple_regret"]) <= 0.0]
+    first_hit = hit_rounds[0] if hit_rounds else None
+    return {
+        # Mean simple regret across rounds = area under the best-so-far regret curve / rounds.
+        "auc_simple_regret": float(np.mean(regrets)) if regrets else float("nan"),
+        "first_hit_round": first_hit,
+        # Censored at rounds + 1 for seeds that never reached the pool optimum.
+        "first_hit_round_censored": float(first_hit if first_hit is not None else rounds + 1),
+        "cumulative_top1pct_hits": top1,
+        "cumulative_top3pct_hits": top3,
+    }
 
 
 def benchmark_dataset_campaigns(
@@ -95,7 +150,12 @@ def benchmark_dataset_campaigns(
     )
     assert bundle.data_source == "real_csv"
 
+    y_all = np.asarray(bundle.y, dtype=np.float64)
+    top1_cutoff = float(np.percentile(y_all, 99.0 if maximize else 1.0))
+    top3_cutoff = float(np.percentile(y_all, 97.0 if maximize else 3.0))
+
     method_summaries: dict[str, Any] = {}
+    seed_metrics: dict[str, list[dict[str, Any]]] = {}
     for method in methods:
         seed_histories: list[list[dict[str, Any]]] = []
         for seed in seeds:
@@ -137,33 +197,34 @@ def benchmark_dataset_campaigns(
                 }
             )
 
+        per_seed = [
+            summarize_seed_history(
+                hist,
+                rounds=rounds,
+                top1_cutoff=top1_cutoff,
+                top3_cutoff=top3_cutoff,
+                maximize=maximize,
+            )
+            for hist in seed_histories
+        ]
+        seed_metrics[method] = per_seed
+
         final_blk = rounds_agg[-1]
         method_summaries[method] = {
             "method": method,
             "final_best_so_far": final_blk["best_so_far"],
             "final_simple_regret": final_blk["simple_regret"],
             "final_cumulative_ood_fraction": final_blk["cumulative_ood_fraction"],
+            "auc_simple_regret": _mean_sd([m["auc_simple_regret"] for m in per_seed]),
+            "first_hit_round_censored": _mean_sd([m["first_hit_round_censored"] for m in per_seed]),
+            "n_seeds_reached_pool_optimum": int(sum(m["first_hit_round"] is not None for m in per_seed)),
+            "cumulative_top1pct_hits": _mean_sd([m["cumulative_top1pct_hits"] for m in per_seed]),
+            "cumulative_top3pct_hits": _mean_sd([m["cumulative_top3pct_hits"] for m in per_seed]),
             "rounds": rounds_agg,
         }
 
-    # Determine lowest-regret overall method and lowest-regret zero-OOD trust-region method honestly
-    ordered_by_regret = sorted(
-        method_summaries.values(),
-        key=lambda m: (float(m["final_simple_regret"]["mean"]), float(m["final_cumulative_ood_fraction"]["mean"])),
-    )
-    overall_best = ordered_by_regret[0]
-    n_s = max(1, len(seeds))
-    best_se = float(overall_best["final_simple_regret"]["sd"]) / math.sqrt(float(n_s))
-    tied_within_se = [
-        m["method"]
-        for m in ordered_by_regret
-        if float(m["final_simple_regret"]["mean"]) <= float(overall_best["final_simple_regret"]["mean"]) + best_se + 1e-9
-    ]
-
-    safe_methods = [
-        m for m in ordered_by_regret if float(m["final_cumulative_ood_fraction"]["mean"]) <= 0.02
-    ]
-    best_safe = safe_methods[0]["method"] if safe_methods else None
+    add_paired_sign_tests(method_summaries, seed_metrics)
+    verdicts = resolve_regret_verdicts(method_summaries, n_seeds=len(seeds))
 
     return {
         "dataset_id": dataset_id,
@@ -177,14 +238,83 @@ def benchmark_dataset_campaigns(
         "n_seeds": len(seeds),
         "rounds": rounds,
         "batch_size": batch_size,
-        "lowest_mean_regret_method": overall_best["method"],
-        "methods_within_1se_of_best_regret": tied_within_se,
-        "lowest_regret_trust_region_safe_method": best_safe,
+        "top1pct_threshold": round(top1_cutoff, 4),
+        "top3pct_threshold": round(top3_cutoff, 4),
+        **verdicts,
         "methods": method_summaries,
     }
 
 
-import math  # noqa: E402
+def add_paired_sign_tests(
+    method_summaries: dict[str, Any], seed_metrics: Mapping[str, Sequence[Mapping[str, Any]]]
+) -> None:
+    """Attach the paired per-seed sign test of AUC regret against `greedy` (lower AUC wins)."""
+    if "greedy" not in seed_metrics:
+        return
+    base = [m["auc_simple_regret"] for m in seed_metrics["greedy"]]
+    for method, per_seed in seed_metrics.items():
+        if method == "greedy":
+            continue
+        diffs = [a["auc_simple_regret"] - b for a, b in zip(per_seed, base)]
+        wins = int(sum(d < -REGRET_TIE_TOL for d in diffs))
+        losses = int(sum(d > REGRET_TIE_TOL for d in diffs))
+        p_value = sign_test_pvalue(wins, losses)
+        method_summaries[method]["paired_sign_test_vs_greedy_auc_regret"] = {
+            "seeds_better_than_greedy": wins,
+            "seeds_worse_than_greedy": losses,
+            "seeds_tied": int(len(diffs) - wins - losses),
+            "mean_auc_regret_difference": round(float(np.mean(diffs)) if diffs else 0.0, 6),
+            "p_value": p_value,
+            "beats_greedy": bool(wins > losses and p_value <= 0.05),
+        }
+
+
+def resolve_regret_verdicts(method_summaries: Mapping[str, Any], *, n_seeds: int) -> dict[str, Any]:
+    """Resolve the per-dataset verdict fields from the aggregated method summaries.
+
+    Methods are ranked on mean final simple regret alone (#47): the cumulative OOD fraction is no
+    longer a tie-break, because trust-region arms have zero OOD picks by construction and so would
+    always win an exact tie. Exact ties are reported as ties, with no single winner.
+    """
+
+    def _ranked(metric: str) -> list[dict[str, Any]]:
+        return sorted(method_summaries.values(), key=lambda m: (float(m[metric]["mean"]), m["method"]))
+
+    def _tied_at_top(metric: str) -> tuple[list[str], float]:
+        ranked = _ranked(metric)
+        best_val = float(ranked[0][metric]["mean"])
+        tied = [m["method"] for m in ranked if abs(float(m[metric]["mean"]) - best_val) <= REGRET_TIE_TOL]
+        return tied, best_val
+
+    tied_regret, best_regret = _tied_at_top("final_simple_regret")
+    tied_auc, _ = _tied_at_top("auc_simple_regret")
+    ordered_by_regret = _ranked("final_simple_regret")
+
+    best_se = float(ordered_by_regret[0]["final_simple_regret"]["sd"]) / math.sqrt(float(max(1, n_seeds)))
+    # Methods statistically indistinguishable from the lowest regret, excluding the tied-lowest set.
+    tied_within_se = [
+        m["method"]
+        for m in ordered_by_regret
+        if m["method"] not in tied_regret
+        and float(m["final_simple_regret"]["mean"]) <= best_regret + best_se + REGRET_TIE_TOL
+    ]
+    safe_methods = [m for m in ordered_by_regret if float(m["final_cumulative_ood_fraction"]["mean"]) <= 0.02]
+    tr_beating_greedy = [
+        m
+        for m in TRUST_REGION_METHODS
+        if m in method_summaries
+        and bool(method_summaries[m].get("paired_sign_test_vs_greedy_auc_regret", {}).get("beats_greedy", False))
+    ]
+    return {
+        "lowest_mean_regret_method": None if len(tied_regret) > 1 else tied_regret[0],
+        "tied_lowest_mean_regret_methods": tied_regret,
+        "final_regret_is_tied": bool(len(tied_regret) > 1),
+        "methods_within_1se_of_best_regret": tied_within_se,
+        "lowest_mean_auc_regret_method": None if len(tied_auc) > 1 else tied_auc[0],
+        "tied_lowest_mean_auc_regret_methods": tied_auc,
+        "lowest_regret_trust_region_safe_method": safe_methods[0]["method"] if safe_methods else None,
+        "trust_region_methods_beating_greedy_auc_regret": tr_beating_greedy,
+    }
 
 
 def render_campaign_markdown(payload: Mapping[str, Any]) -> str:
@@ -197,43 +327,113 @@ def render_campaign_markdown(payload: Mapping[str, Any]) -> str:
         f"`{payload['batch_size']}` candidates/round, refitting and recalibrating after every round on `real_csv` data):"
     )
     lines.append("")
+    lines.append(
+        "Final simple regret saturates once an arm finds the pool optimum, so the table also reports the area "
+        "under the best-so-far regret curve (`AUC regret`, the mean simple regret across rounds), the round at "
+        "which the pool optimum was first reached (censored at `rounds + 1`), cumulative top-1% / top-3% hits, "
+        "and a paired per-seed sign test of AUC regret against `greedy`. When two or more arms share the same "
+        "mean final regret, the verdict reports a tie instead of naming a winner."
+    )
+    lines.append("")
     for ds_blk in payload["datasets"]:
         ds_id = ds_blk["dataset_id"]
         unit = ds_blk["target_unit"]
         prec = 3 if "log" in unit else 2
-        best_m = ds_blk["lowest_mean_regret_method"]
-        tied = ds_blk["methods_within_1se_of_best_regret"]
+        tied_lowest = ds_blk["tied_lowest_mean_regret_methods"]
+        within_se = ds_blk["methods_within_1se_of_best_regret"]
         safe_m = ds_blk["lowest_regret_trust_region_safe_method"]
-        if len(tied) == 1:
-            verdict = f"Overall simple-regret winner: **`{best_m}`**; lowest-regret zero-OOD trust-region method: **`{safe_m}`**."
+        auc_best = ds_blk["lowest_mean_auc_regret_method"]
+        tied_auc = ds_blk["tied_lowest_mean_auc_regret_methods"]
+        if len(tied_lowest) == 1:
+            verdict = f"Lowest mean final simple regret: **`{tied_lowest[0]}`**"
         else:
-            tied_str = ", ".join(f"`{t}`" for t in tied)
             verdict = (
-                f"Lowest mean simple regret: **`{best_m}`** (statistically tied within 1 SE with {tied_str}); "
-                f"lowest-regret zero-OOD trust-region method: **`{safe_m}`**."
+                "Lowest mean final simple regret: **tie** between "
+                + ", ".join(f"`{t}`" for t in tied_lowest)
+                + " (no single winner)"
             )
+        if within_se:
+            verdict += " (also within 1 SE: " + ", ".join(f"`{t}`" for t in within_se) + ")"
+        verdict += "."
+        if len(tied_auc) == 1:
+            auc_line = f"Lowest mean AUC regret: **`{auc_best}`**."
+        else:
+            auc_line = "Lowest mean AUC regret: **tie** between " + ", ".join(f"`{t}`" for t in tied_auc) + "."
+        tr_beat = ds_blk["trust_region_methods_beating_greedy_auc_regret"]
+        if tr_beat:
+            tr_line = (
+                "Trust-region arms beating `greedy` on paired AUC regret (sign test, `p <= 0.05`): "
+                + ", ".join(f"`{t}`" for t in tr_beat)
+                + "."
+            )
+        else:
+            tr_line = "No trust-region arm beats `greedy` on paired AUC regret (sign test, `p <= 0.05`)."
         lines.append(f"#### `{ds_id}` (`{unit}`, `{ds_blk['objective_direction']}`)")
         lines.append("")
         lines.append(f"- {verdict}")
+        lines.append(f"- {auc_line}")
+        lines.append(f"- Lowest-regret zero-OOD trust-region method: **`{safe_m}`**.")
+        lines.append(f"- {tr_line}")
         lines.append("")
         lines.append(
-            "| Method | Round 1 Best | Final Best-So-Far | Final Simple Regret | Cumulative OOD Pick Frac |"
+            "| Method | Round 1 Best | Final Best-So-Far | Final Simple Regret | AUC Regret | "
+            "First Optimum Round | Top-1% Hits | Top-3% Hits | Paired vs `greedy` (W-L, p) | Cumulative OOD Pick Frac |"
         )
-        lines.append("|---|---:|---:|---:|---:|")
+        lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
         for m_name in VALID_CAMPAIGN_METHODS:
             if m_name not in ds_blk["methods"]:
                 continue
             m_blk = ds_blk["methods"][m_name]
             r1_best = m_blk["rounds"][0]["best_so_far"]
-            fin_best = m_blk["final_best_so_far"]
-            fin_reg = m_blk["final_simple_regret"]
-            fin_ood = m_blk["final_cumulative_ood_fraction"]
+            sign = m_blk.get("paired_sign_test_vs_greedy_auc_regret")
+            if sign is None:
+                sign_txt = "-"
+            else:
+                sign_txt = (
+                    f"{sign['seeds_better_than_greedy']}-{sign['seeds_worse_than_greedy']}, "
+                    f"p = {sign['p_value']:.3f}"
+                )
             lines.append(
-                f"| `{m_name}` | `{_fmt_pm(r1_best, prec)}` | `{_fmt_pm(fin_best, prec)}` | "
-                f"`{_fmt_pm(fin_reg, prec)}` | `{_fmt_pm(fin_ood, 3)}` |"
+                f"| `{m_name}` | `{_fmt_pm(r1_best, prec)}` | `{_fmt_pm(m_blk['final_best_so_far'], prec)}` | "
+                f"`{_fmt_pm(m_blk['final_simple_regret'], prec)}` | `{_fmt_pm(m_blk['auc_simple_regret'], prec)}` | "
+                f"`{_fmt_pm(m_blk['first_hit_round_censored'], 2)}` | "
+                f"`{_fmt_pm(m_blk['cumulative_top1pct_hits'], 2)}` | `{_fmt_pm(m_blk['cumulative_top3pct_hits'], 2)}` | "
+                f"`{sign_txt}` | `{_fmt_pm(m_blk['final_cumulative_ood_fraction'], 3)}` |"
             )
         lines.append("")
+    claim = payload["trust_region_regret_claim"]
+    lines.append(f"- **Trust-region verdict**: {claim['statement']}")
     return "\n".join(lines).rstrip()
+
+
+def trust_region_regret_claim(datasets: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Resolve the trust-region claim from paired AUC-regret sign tests (#47 kill criterion).
+
+    Unless a trust-region arm beats `greedy` on paired AUC regret on at least 2 of the datasets,
+    the claim is only that the trust region buys zero out-of-domain picks at no regret cost.
+    """
+    wins = {
+        str(d["dataset_id"]): list(d["trust_region_methods_beating_greedy_auc_regret"]) for d in datasets
+    }
+    n_datasets_with_win = sum(1 for v in wins.values() if v)
+    supported = n_datasets_with_win >= 2
+    if supported:
+        statement = (
+            "trust-region conformal acquisition beats `greedy` on paired AUC regret on "
+            f"`{n_datasets_with_win}` of `{len(wins)}` datasets, and keeps zero out-of-domain picks."
+        )
+    else:
+        statement = (
+            "the trust region buys zero out-of-domain picks at no regret cost; it does **not** have the lowest "
+            f"regret (a trust-region arm beats `greedy` on paired AUC regret on only `{n_datasets_with_win}` of "
+            f"`{len(wins)}` datasets, and 2 of 3 are required)."
+        )
+    return {
+        "datasets_with_trust_region_auc_win": n_datasets_with_win,
+        "trust_region_methods_beating_greedy_by_dataset": wins,
+        "lowest_regret_claim_supported": supported,
+        "statement": statement,
+    }
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -271,13 +471,14 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     elapsed = round(time.perf_counter() - t0, 3)
     payload: dict[str, Any] = {
-        "schema_version": "lab-decide-campaign-benchmark/v1",
+        "schema_version": "lab-decide-campaign-benchmark/v2",
         "data_source": "real_csv",
         "elapsed_seconds": elapsed,
         "n_seeds": int(args.seeds),
         "rounds": int(args.rounds),
         "batch_size": int(args.batch_size),
         "methods": list(VALID_CAMPAIGN_METHODS),
+        "trust_region_regret_claim": trust_region_regret_claim(ds_results),
         "datasets": ds_results,
     }
 

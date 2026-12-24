@@ -538,8 +538,8 @@ def run_sequential_bo_campaign(
     At each round:
     1. Fit & calibrate the current round's conformal trust model on `(cur_tr, cur_cal)`.
     2. Select `batch_size` pool points according to `method`.
-    3. Reveal true `y`, record `best_so_far`, `simple_regret` (against initial `pool_idx` optimum),
-       and `ood_pick_fraction` (against the round's calibrated kNN applicability gate).
+    3. Reveal true `y`, record `round_acquired_y`, `best_so_far`, `simple_regret` (against initial
+       `pool_idx` optimum), and `ood_pick_fraction` (against the round's calibrated kNN gate).
     4. Route acquired measurements into `(cur_tr, cur_cal)` and refit/recalibrate on the next round.
     """
     if method not in VALID_CAMPAIGN_METHODS:
@@ -682,6 +682,7 @@ def run_sequential_bo_campaign(
                 "round": r,
                 "method": method,
                 "n_acquired_batch": int(take_pos.size),
+                "round_acquired_y": [float(v) for v in revealed_y.tolist()],
                 "n_acquired_total": total_picks,
                 "pool_optimum": pool_opt,
                 "best_so_far": best_pool_so_far,

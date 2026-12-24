@@ -7,6 +7,14 @@
   predicted before its label is revealed, and feedback-covariate-shift (FCS)
   weighted intervals for a softmax-randomized acquisition rule (Fannjiang et
   al., 2022), built on :func:`lab_decide.conformal.weighted_conformal_quantile`.
+* #46: selection-aware calibration for deterministic acquisition (argmax, UCB,
+  qEI). FCS weighting needs a known sampling density, so it does not apply to
+  rules that take the top-`k` candidates by their own predicted value and
+  width. That is a selection effect, and the correction here conditions the
+  calibration set on the same acquisition score instead: an acquisition-score
+  Mondrian bin (:func:`acquisition_bin_threshold`) and a selection-conditional
+  bin anchored at the batch's own selection threshold
+  (:func:`selection_bin_threshold`), in the style of Jin and Ren (2024).
 """
 
 from __future__ import annotations
@@ -18,7 +26,7 @@ from typing import Sequence
 
 import numpy as np
 
-from .conformal import weighted_conformal_quantile
+from .conformal import conformal_quantile, weighted_conformal_quantile
 
 
 def conformal_selection_pvalues(
@@ -175,14 +183,95 @@ def fcs_weighted_halfwidth(
         return weighted_conformal_quantile(cal_scores, w_all[:-1], alpha=alpha, test_weight=float(w_all[-1]))
 
 
+def acquisition_bin_threshold(
+    cal_acq: Sequence[float] | np.ndarray, *, top_fraction: float = 0.20
+) -> float:
+    """Acquisition score that cuts off the top ``top_fraction`` of calibration points.
+
+    Calibrating on this bin only is an acquisition-score Mondrian split: the
+    picks come from the high-acquisition tail of the pool, so the calibration
+    scores of low-acquisition points say little about them.
+    """
+    if not (0.0 < top_fraction <= 1.0):
+        raise ValueError("top_fraction must lie in (0, 1]")
+    a = np.asarray(cal_acq, dtype=np.float64)
+    if a.ndim != 1 or a.size == 0:
+        raise ValueError("cal_acq must be a non-empty 1D sequence")
+    if top_fraction >= 1.0:
+        return float(-np.inf)
+    return float(np.quantile(a, 1.0 - float(top_fraction)))
+
+
+def selection_bin_threshold(
+    cal_acq: Sequence[float] | np.ndarray,
+    pool_acq: Sequence[float] | np.ndarray,
+    batch_size: int,
+    *,
+    min_cal: int = 20,
+) -> float:
+    """Selection-conditional calibration cutoff for a top-``batch_size`` acquisition rule.
+
+    A calibration point would itself have been selected, had it been swapped
+    into the pool, exactly when its acquisition score reaches the
+    ``batch_size``-th largest pool score. That event is usually far too rare to
+    calibrate on (a pool of thousands against a calibration set of hundreds), so
+    the cutoff is relaxed until at least ``min_cal`` calibration points survive;
+    the returned threshold is therefore the lower (more permissive) of the
+    selection threshold and that floor. Coverage conditional on selection is
+    approached from the conservative side, not guaranteed.
+    """
+    if int(batch_size) < 1:
+        raise ValueError("batch_size must be >= 1")
+    if int(min_cal) < 1:
+        raise ValueError("min_cal must be >= 1")
+    a_cal = np.asarray(cal_acq, dtype=np.float64)
+    a_pool = np.asarray(pool_acq, dtype=np.float64)
+    if a_cal.ndim != 1 or a_cal.size == 0 or a_pool.ndim != 1 or a_pool.size == 0:
+        raise ValueError("cal_acq and pool_acq must be non-empty 1D sequences")
+    k = min(int(batch_size), a_pool.size)
+    pick_threshold = float(np.sort(a_pool)[-k])
+    if int(min_cal) >= a_cal.size:
+        return float(-np.inf)
+    floor_threshold = float(np.sort(a_cal)[-int(min_cal)])
+    return min(pick_threshold, floor_threshold)
+
+
+def acquisition_bin_conformal_quantile(
+    cal_scores: Sequence[float] | np.ndarray,
+    cal_acq: Sequence[float] | np.ndarray,
+    threshold: float,
+    *,
+    alpha: float = 0.10,
+) -> tuple[float, int]:
+    """Finite-sample conformal quantile of the calibration scores with ``acq >= threshold``.
+
+    Returns ``(quantile, n_bin)``, with ``inf`` when the bin holds too few
+    points for distribution-free ``1 - alpha`` coverage.
+    """
+    s = np.asarray(cal_scores, dtype=np.float64)
+    a = np.asarray(cal_acq, dtype=np.float64)
+    if s.shape != a.shape or s.ndim != 1:
+        raise ValueError("cal_scores and cal_acq must be equal-length 1D arrays")
+    keep = a >= float(threshold)
+    n_bin = int(np.count_nonzero(keep))
+    if n_bin == 0:
+        return float("inf"), 0
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)
+        return float(conformal_quantile(s[keep], alpha)), n_bin
+
+
 __all__ = [
     "SelectionResult",
+    "acquisition_bin_conformal_quantile",
+    "acquisition_bin_threshold",
     "benjamini_hochberg",
     "conformal_select",
     "conformal_selection_pvalues",
     "fcs_weighted_halfwidth",
     "query_coverage",
     "realized_fdr",
+    "selection_bin_threshold",
     "softmax_sample_without_replacement",
     "softmax_selection_weights",
 ]

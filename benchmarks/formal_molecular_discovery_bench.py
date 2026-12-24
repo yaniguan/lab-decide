@@ -365,6 +365,51 @@ def run_full_benchmark(*, n_seeds: int = 6) -> dict[str, Any]:
     }
 
 
+def render_formal_discovery_markdown(payload: dict[str, Any]) -> str:
+    """Render the README block from `results/formal_molecular_discovery.json`."""
+    cs = payload["combinatorial_space"]
+    cv = payload["completeness_verification"]
+    sp = payload["speedups"]
+    ta = payload["try_again_at_5_self_correction"]
+    methods = payload["methods"]
+    lines: list[str] = []
+    lines.append(
+        "### Formal Molecular & Electrolyte Discovery (`results/formal_molecular_discovery.json`)"
+    )
+    lines.append("")
+    lines.append(
+        f"Lean-aligned formal chemistry pre-kernel over a `{cs['total_candidates']:,}`-candidate combinatorial "
+        f"electrolyte space (documented in [`docs/FORMAL_MOLECULAR_DISCOVERY.md`](docs/FORMAL_MOLECULAR_DISCOVERY.md)): "
+        f"`{100.0 * cs['formal_pruned_fraction']:.2f}%` of candidates "
+        f"(`{cs['formal_pruned_candidates']:,} / {cs['total_candidates']:,}`) are pruned in "
+        f"`{cs['kernel_median_wall_ms']:.2f} ms` (`{cs['kernel_us_per_candidate']:.4f} us/candidate`), with "
+        f"`{cv['top_optima_eliminated_by_kernel']}` of `{cv['top_optima_count']}` top-tier optima eliminated and "
+        f"`{cv['pruned_audit_false_negatives']}` false negatives in a `{cv['pruned_audit_sample_size']:,}`-candidate "
+        "audit of the pruned set:"
+    )
+    lines.append("")
+    lines.append("| Method | Hit Rate | Mean Oracle Evaluations to Hit | Median Wall Clock (s) | Mean Best Conductivity (`mS/cm`) |")
+    lines.append("|---|---:|---:|---:|---:|")
+    for m_name, m in methods.items():
+        lines.append(
+            f"| `{m_name}` | `{m['hit_rate']:.2f}` | `{m['mean_oracle_evals_to_hit']:.2f}` | "
+            f"`{m['median_wall_clock_seconds']:.4f}` | `{m['mean_best_conductivity_ms_cm']:.3f}` |"
+        )
+    lines.append("")
+    lines.append(
+        f"- Oracle-evaluation reduction: **`{sp['oracle_eval_reduction_vs_random']:.2f}x`** vs unguided random "
+        f"search and **`{sp['oracle_eval_reduction_vs_unguided_bo']:.2f}x`** vs unguided surrogate UCB; wall-clock "
+        f"speedups `{sp['wall_clock_speedup_vs_random']:.2f}x` / `{sp['wall_clock_speedup_vs_unguided_bo']:.2f}x`."
+    )
+    lines.append(
+        f"- `Try-Again@5` counterexample self-correction on `{ta['n_ood_proposals']}` out-of-domain proposals: "
+        f"`{ta['pass_at_1_hit_rate']:.3f}` -> `{ta['try_again_at_5_hit_rate']:.3f}` valid-novel hit rate "
+        f"(`+{ta['absolute_hit_rate_lift_pp']:.1f}` percentage points, `{ta['mean_repair_attempts']:.3f}` mean "
+        "repair attempts)."
+    )
+    return "\n".join(lines).rstrip()
+
+
 def CORE_NAME_LOOKUP(space: CombinatorialDiscoverySpace, idx: int) -> str:
     from lab_decide.formal_discovery import ARM_SYNTHONS, CORE_SCAFFOLDS, COSOLVENT_BLENDS, SALT_STOICH_TUPLES
 

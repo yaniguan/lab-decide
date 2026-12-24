@@ -30,6 +30,12 @@ jobs:
           "
       - name: Run offline unit test suite
         run: pytest -p no:cacheprovider -v
+      - name: Verify README.md is in sync with committed results/ JSONs and demo/output.txt
+        run: python scripts/sync_readme.py --check
+      - name: Smoke-test the conformal selection benchmark on the bundled ESOL data only
+        run: |
+          python scripts/benchmark_conformal_selection.py \
+            --seeds 1 --datasets esol_delaney --output "${RUNNER_TEMP}/conformal_selection_smoke.json"
       - name: Run ESOL conformal demo and verify numerical metrics against demo/output.txt
         run: |
           python demo/conformal_trust.py > /tmp/conformal_stdout.txt
