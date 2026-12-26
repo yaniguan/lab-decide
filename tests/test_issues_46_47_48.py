@@ -17,6 +17,7 @@ from typing import Any
 import numpy as np
 import pytest
 
+from lab_decide import HAS_RDKIT
 from lab_decide.conformal import conformal_quantile
 from lab_decide.selection import (
     acquisition_bin_conformal_quantile,
@@ -479,6 +480,9 @@ def test_benchmark_render_functions_cover_the_new_result_files() -> None:
         assert md.count("|---") >= 1
 
 
+@pytest.mark.skipif(
+    not HAS_RDKIT, reason="RDKit required for Morgan fingerprints on ESOL"
+)
 def test_conformal_selection_benchmark_dataset_filter() -> None:
     sel = _load_script_module("_sel_filter_mod", "scripts/benchmark_conformal_selection.py")
     loaded = sel.load_benchmark_datasets(["esol_delaney"])
@@ -488,6 +492,9 @@ def test_conformal_selection_benchmark_dataset_filter() -> None:
         sel.load_benchmark_datasets(["not_a_dataset"])
 
 
+@pytest.mark.skipif(
+    not HAS_RDKIT, reason="RDKit required for Morgan fingerprints on ESOL"
+)
 def test_query_coverage_benchmark_dataset_filter() -> None:
     qcov = _load_script_module("_qcov_filter_mod", "scripts/benchmark_query_coverage.py")
     loaded = qcov.datasets(["esol_delaney"])
