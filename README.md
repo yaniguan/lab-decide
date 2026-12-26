@@ -51,6 +51,8 @@ Initialized in `41dae77` (`2026-11-18`) with `demo/conformal_trust.py`, referenc
 lab-decide/
 ├── .github/workflows/
 │   └── demo.yml                      # CI: Python+RDKit+LightGBM, no-RDKit job, and Lean 4.36.0 #print axioms job
+├── benchmarks/
+│   └── formal_molecular_discovery_bench.py  # Formal chemistry pre-kernel vs unguided random & surrogate UCB
 ├── community_extensions/             # Mondrian-ACI drift calibrator & stepped annular Chem-RRT explorer
 ├── demo/
 │   ├── calisol_conformal.py          # CALiSol-23 publication-DOI conformal & kernel-support benchmark
@@ -58,23 +60,31 @@ lab-decide/
 │   └── output.txt                    # Deterministic reference stdout capture on ESOL (CPU)
 ├── docs/
 │   ├── ARCHITECTURE_AND_HISTORY.md   # Deep technical profile (Object, Data, Model, Training, History)
+│   ├── FORMAL_MOLECULAR_DISCOVERY.md # Lean-aligned formal chemistry pre-kernel & Try-Again@5 explorer
+│   ├── JEPA_COUNTERFACTUAL_DOE_WORLD_MODEL.md  # CampaignJEPA world model, dual-null DOE & latent CEM
 │   └── SDL_CAMPAIGN_LOG_PIPELINE.md  # Pipeline 6: SDL closed-loop campaign log QC, causal prefix & replay
 ├── lean/
 │   ├── AuditAxioms.lean              # Compile-time #print axioms audit across all 23 theorems
 │   └── LabDecideLean.lean            # Lean 4 formalization of finite-sample conformal & frontier guards
-├── results/
+├── results/                          # Every file here is rendered into this README by scripts/sync_readme.py
 │   ├── campaign_benchmark.json       # Committed 10-seed sequential BO campaign benchmark (real_csv)
+│   ├── conformal_selection_power.json  # Committed BH conformal plate-selection power & realized FDR
+│   ├── formal_molecular_discovery.json # Committed formal chemistry pre-kernel discovery benchmark
+│   ├── query_coverage_campaign.json  # Committed query coverage of acquired picks (FCS & selection-aware arms)
 │   ├── r13_batch_qei_squeeze.json    # Committed bit-packed Tanimoto gate & B=8 plate qEI benchmark
 │   └── registry_benchmark.json       # Committed 11-dataset + 20-seed Delaney head-to-head benchmark (real_csv)
 ├── scripts/
 │   ├── benchmark_campaign.py         # Multi-round closed-loop BO benchmark (GP-EI, LightGBM+CQR, TrustRegionAdvisor)
+│   ├── benchmark_conformal_selection.py  # Jin-Candes conformal p-values, BH shortlist power & realized FDR
+│   ├── benchmark_query_coverage.py   # Query coverage, FCS intervals & selection-aware calibration arms
 │   ├── benchmark_r13_squeeze.py      # Vectorized Tanimoto gate throughput & 10-seed B=8 BatchPlateAdvisor runner
 │   ├── benchmark_registry.py         # 11-dataset multi-seed conformal, Delaney head-to-head & encoding ablations
 │   ├── check_lean_axioms.py          # Lean 4 #print axioms verifier (zero sorryAx / custom axioms)
 │   ├── fetch_open_datasets.py        # On-demand atomic downloader, live URL checker & calibrator
 │   ├── fetch_sdl_campaign_logs.py    # SHA-256 Zenodo SDL campaign log fetcher & compact CC-BY-4.0 exporter
-│   └── sync_readme.py                # Deterministic README table synchronizer & drift checker
+│   └── sync_readme.py                # Deterministic README table synchronizer & drift checker (CI `--check`)
 ├── src/lab_decide/                   # Installable package & SHA-pinned ESOL reference asset
+│   └── selection.py                  # Conformal selection, query coverage, FCS & selection-aware calibration
 ├── tests/                            # Offline pytest suite (with RDKit & without RDKit)
 ├── autolab_wire.py                   # L6 Auto-Lab 15-repository wire node (process_packet)
 ├── .gitignore                        # Excludes downloaded data/ & build caches
@@ -98,6 +108,10 @@ lab-decide --dataset aqsoldb --offline --allow-synthetic --json
 python scripts/fetch_open_datasets.py --all
 python scripts/benchmark_registry.py --seeds 5 --print-markdown
 python scripts/benchmark_campaign.py --seeds 10 --rounds 6 --batch-size 8 --print-markdown
+python scripts/benchmark_conformal_selection.py --seeds 10 --print-markdown
+python scripts/benchmark_query_coverage.py --seeds 10 --print-markdown
+python benchmarks/formal_molecular_discovery_bench.py --seeds 6
+python scripts/sync_readme.py --check
 python -m lab_decide.campaign_log_pipeline
 lab-decide --export-schema decision_envelope.schema.json
 ```
@@ -200,50 +214,66 @@ Constrained top logS: 1.580 (pred MAE 0.514) | Unconstrained top logS: 1.580 (pr
 
 CPU sequential campaign evaluation (`10` seeds, `6` rounds x `8` candidates/round, refitting and recalibrating after every round on `real_csv` data):
 
+Final simple regret saturates once an arm finds the pool optimum, so the table also reports the area under the best-so-far regret curve (`AUC regret`, the mean simple regret across rounds), the round at which the pool optimum was first reached (censored at `rounds + 1`), cumulative top-1% / top-3% hits, and a paired per-seed sign test of AUC regret against `greedy`. When two or more arms share the same mean final regret, the verdict reports a tie instead of naming a winner.
+
 #### `esol_delaney` (`log10(mol/L)`, `maximize`)
 
-- Lowest mean simple regret: **`tr_conformal_ucb`** (statistically tied within 1 SE with `tr_conformal_ucb`, `tr_conformal_ei`, `greedy`, `unconstrained_conformal_ucb`, `gp_ei`); lowest-regret zero-OOD trust-region method: **`tr_conformal_ucb`**.
+- Lowest mean final simple regret: **tie** between `gp_ei`, `greedy`, `tr_conformal_ucb`, `tr_plate_qei` (no single winner) (also within 1 SE: `tr_conformal_ei`, `unconstrained_conformal_ucb`).
+- Lowest mean AUC regret: **`gp_ei`**.
+- Lowest-regret zero-OOD trust-region method: **`tr_conformal_ucb`**.
+- Trust-region arms beating `greedy` on paired AUC regret (sign test, `p <= 0.05`): `tr_conformal_ucb`.
 
-| Method | Round 1 Best | Final Best-So-Far | Final Simple Regret | Cumulative OOD Pick Frac |
-|---|---:|---:|---:|---:|
-| `random` | `-0.605 +- 0.839` | `0.620 +- 0.237` | `0.888 +- 0.297` | `0.194 +- 0.037` |
-| `greedy` | `1.375 +- 0.236` | `1.504 +- 0.160` | `0.004 +- 0.014` | `0.094 +- 0.077` |
-| `unconstrained_conformal_ucb` | `1.195 +- 0.376` | `1.504 +- 0.160` | `0.004 +- 0.014` | `0.271 +- 0.141` |
-| `tr_conformal_ucb` | `1.401 +- 0.329` | `1.504 +- 0.160` | `0.004 +- 0.014` | `0.000 +- 0.000` |
-| `tr_conformal_ei` | `1.351 +- 0.338` | `1.504 +- 0.160` | `0.004 +- 0.014` | `0.000 +- 0.000` |
-| `gp_ei` | `1.450 +- 0.252` | `1.504 +- 0.160` | `0.004 +- 0.014` | `0.302 +- 0.071` |
-| `lightgbm_cqr_ucb` | `0.606 +- 0.951` | `1.270 +- 0.332` | `0.238 +- 0.283` | `0.404 +- 0.248` |
-| `lightgbm_cqr_tr_ucb` | `0.861 +- 0.609` | `1.382 +- 0.281` | `0.126 +- 0.265` | `0.000 +- 0.000` |
+| Method | Round 1 Best | Final Best-So-Far | Final Simple Regret | AUC Regret | First Optimum Round | Top-1% Hits | Top-3% Hits | Paired vs `greedy` (W-L, p) | Cumulative OOD Pick Frac |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `random` | `-0.717 +- 1.018` | `0.886 +- 0.285` | `0.605 +- 0.333` | `1.244 +- 0.391` | `6.90 +- 0.32` | `0.60 +- 0.70` | `1.60 +- 0.84` | `0-10, p = 0.002` | `0.217 +- 0.081` |
+| `greedy` | `1.147 +- 0.381` | `1.487 +- 0.196` | `0.003 +- 0.011` | `0.113 +- 0.137` | `3.50 +- 2.17` | `5.90 +- 1.85` | `13.20 +- 2.04` | `-` | `0.077 +- 0.047` |
+| `unconstrained_conformal_ucb` | `0.668 +- 1.710` | `1.486 +- 0.198` | `0.004 +- 0.014` | `0.160 +- 0.295` | `2.70 +- 1.83` | `5.90 +- 1.91` | `13.70 +- 2.31` | `4-3, p = 1.000` | `0.254 +- 0.124` |
+| `tr_conformal_ucb` | `1.310 +- 0.357` | `1.487 +- 0.196` | `0.003 +- 0.011` | `0.042 +- 0.061` | `2.40 +- 1.90` | `5.90 +- 1.45` | `12.90 +- 1.60` | `7-0, p = 0.016` | `0.000 +- 0.000` |
+| `tr_conformal_ei` | `1.116 +- 0.381` | `1.486 +- 0.198` | `0.004 +- 0.014` | `0.115 +- 0.118` | `3.00 +- 2.21` | `6.30 +- 1.89` | `12.50 +- 1.96` | `5-2, p = 0.453` | `0.000 +- 0.000` |
+| `tr_plate_qei` | `1.411 +- 0.222` | `1.487 +- 0.196` | `0.003 +- 0.011` | `0.017 +- 0.027` | `2.40 +- 1.78` | `5.80 +- 1.32` | `10.90 +- 1.79` | `8-0, p = 0.008` | `0.000 +- 0.000` |
+| `gp_ei` | `1.422 +- 0.231` | `1.487 +- 0.196` | `0.003 +- 0.011` | `0.015 +- 0.024` | `2.00 +- 1.89` | `5.00 +- 1.41` | `12.50 +- 1.78` | `6-1, p = 0.125` | `0.373 +- 0.089` |
+| `lightgbm_cqr_ucb` | `-0.279 +- 1.719` | `1.267 +- 0.271` | `0.224 +- 0.208` | `0.696 +- 0.623` | `5.40 +- 2.41` | `2.30 +- 1.34` | `4.30 +- 1.89` | `2-8, p = 0.109` | `0.433 +- 0.337` |
+| `lightgbm_cqr_tr_ucb` | `-0.458 +- 1.613` | `1.318 +- 0.535` | `0.172 +- 0.406` | `0.680 +- 0.586` | `4.50 +- 2.01` | `3.30 +- 1.83` | `6.20 +- 2.49` | `1-9, p = 0.021` | `0.000 +- 0.000` |
 
 #### `direct_arylation_shields` (`yield_pct`, `maximize`)
 
-- Lowest mean simple regret: **`tr_conformal_ucb`** (statistically tied within 1 SE with `tr_conformal_ucb`, `tr_conformal_ei`, `lightgbm_cqr_tr_ucb`, `greedy`, `gp_ei`, `lightgbm_cqr_ucb`); lowest-regret zero-OOD trust-region method: **`tr_conformal_ucb`**.
+- Lowest mean final simple regret: **`lightgbm_cqr_ucb`**.
+- Lowest mean AUC regret: **`tr_plate_qei`**.
+- Lowest-regret zero-OOD trust-region method: **`lightgbm_cqr_tr_ucb`**.
+- Trust-region arms beating `greedy` on paired AUC regret (sign test, `p <= 0.05`): `lightgbm_cqr_tr_ucb`.
 
-| Method | Round 1 Best | Final Best-So-Far | Final Simple Regret | Cumulative OOD Pick Frac |
-|---|---:|---:|---:|---:|
-| `random` | `68.97 +- 19.10` | `90.60 +- 5.07` | `9.40 +- 5.07` | `0.198 +- 0.054` |
-| `greedy` | `97.58 +- 4.65` | `100.00 +- 0.01` | `0.00 +- 0.00` | `0.040 +- 0.032` |
-| `unconstrained_conformal_ucb` | `97.13 +- 5.66` | `100.00 +- 0.01` | `0.00 +- 0.01` | `0.119 +- 0.108` |
-| `tr_conformal_ucb` | `97.28 +- 5.57` | `100.00 +- 0.01` | `0.00 +- 0.00` | `0.000 +- 0.000` |
-| `tr_conformal_ei` | `96.91 +- 5.54` | `100.00 +- 0.01` | `0.00 +- 0.00` | `0.000 +- 0.000` |
-| `gp_ei` | `99.76 +- 0.30` | `100.00 +- 0.01` | `0.00 +- 0.00` | `0.129 +- 0.105` |
-| `lightgbm_cqr_ucb` | `97.76 +- 5.96` | `100.00 +- 0.01` | `0.00 +- 0.00` | `0.346 +- 0.129` |
-| `lightgbm_cqr_tr_ucb` | `99.96 +- 0.08` | `100.00 +- 0.01` | `0.00 +- 0.00` | `0.000 +- 0.000` |
+| Method | Round 1 Best | Final Best-So-Far | Final Simple Regret | AUC Regret | First Optimum Round | Top-1% Hits | Top-3% Hits | Paired vs `greedy` (W-L, p) | Cumulative OOD Pick Frac |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `random` | `80.89 +- 14.17` | `90.60 +- 3.81` | `9.38 +- 3.80` | `12.67 +- 2.66` | `7.00 +- 0.00` | `0.70 +- 0.82` | `2.50 +- 0.85` | `3-7, p = 0.344` | `0.227 +- 0.078` |
+| `greedy` | `81.57 +- 21.39` | `93.94 +- 6.38` | `6.04 +- 6.40` | `8.97 +- 8.25` | `5.10 +- 2.51` | `4.30 +- 5.06` | `12.10 +- 5.97` | `-` | `0.023 +- 0.035` |
+| `unconstrained_conformal_ucb` | `74.67 +- 20.13` | `95.59 +- 5.70` | `4.39 +- 5.68` | `10.59 +- 5.50` | `6.00 +- 1.56` | `4.00 +- 3.97` | `12.50 +- 3.72` | `5-5, p = 1.000` | `0.237 +- 0.263` |
+| `tr_conformal_ucb` | `79.92 +- 22.38` | `96.25 +- 5.33` | `3.73 +- 5.34` | `8.79 +- 8.79` | `5.40 +- 2.17` | `5.00 +- 4.59` | `12.20 +- 6.78` | `7-3, p = 0.344` | `0.000 +- 0.000` |
+| `tr_conformal_ei` | `69.63 +- 29.71` | `97.73 +- 4.72` | `2.25 +- 4.68` | `9.26 +- 8.86` | `5.20 +- 2.04` | `6.40 +- 3.95` | `12.60 +- 3.24` | `5-5, p = 1.000` | `0.000 +- 0.000` |
+| `tr_plate_qei` | `98.54 +- 3.59` | `98.85 +- 3.50` | `1.13 +- 3.51` | `1.22 +- 3.59` | `3.50 +- 2.12` | `9.70 +- 3.83` | `20.40 +- 4.14` | `9-1, p = 0.021` | `0.000 +- 0.000` |
+| `gp_ei` | `97.78 +- 6.74` | `98.87 +- 3.51` | `1.11 +- 3.51` | `1.30 +- 4.05` | `2.70 +- 2.41` | `10.50 +- 4.09` | `21.70 +- 4.19` | `9-0, p = 0.004` | `0.054 +- 0.059` |
+| `lightgbm_cqr_ucb` | `81.76 +- 30.54` | `99.96 +- 0.08` | `0.02 +- 0.06` | `4.75 +- 8.78` | `3.60 +- 1.65` | `9.10 +- 2.88` | `16.40 +- 4.74` | `6-4, p = 0.754` | `0.390 +- 0.206` |
+| `lightgbm_cqr_tr_ucb` | `94.00 +- 8.83` | `98.87 +- 3.51` | `1.11 +- 3.51` | `2.34 +- 4.43` | `3.50 +- 1.43` | `10.50 +- 4.14` | `19.10 +- 3.96` | `9-1, p = 0.021` | `0.000 +- 0.000` |
 
 #### `buchwald_hartwig_doyle` (`yield_pct`, `maximize`)
 
-- Lowest mean simple regret: **`lightgbm_cqr_tr_ucb`** (statistically tied within 1 SE with `lightgbm_cqr_tr_ucb`, `lightgbm_cqr_ucb`); lowest-regret zero-OOD trust-region method: **`lightgbm_cqr_tr_ucb`**.
+- Lowest mean final simple regret: **`tr_plate_qei`**.
+- Lowest mean AUC regret: **`tr_conformal_ucb`**.
+- Lowest-regret zero-OOD trust-region method: **`tr_plate_qei`**.
+- No trust-region arm beats `greedy` on paired AUC regret (sign test, `p <= 0.05`).
 
-| Method | Round 1 Best | Final Best-So-Far | Final Simple Regret | Cumulative OOD Pick Frac |
-|---|---:|---:|---:|---:|
-| `random` | `77.08 +- 13.77` | `91.09 +- 3.52` | `8.82 +- 3.62` | `0.206 +- 0.060` |
-| `greedy` | `98.30 +- 1.87` | `99.70 +- 0.29` | `0.21 +- 0.18` | `0.069 +- 0.048` |
-| `unconstrained_conformal_ucb` | `99.02 +- 0.76` | `99.73 +- 0.30` | `0.18 +- 0.19` | `0.125 +- 0.099` |
-| `tr_conformal_ucb` | `98.43 +- 1.94` | `99.73 +- 0.30` | `0.18 +- 0.19` | `0.000 +- 0.000` |
-| `tr_conformal_ei` | `96.40 +- 4.22` | `99.28 +- 0.90` | `0.63 +- 0.81` | `0.000 +- 0.000` |
-| `gp_ei` | `89.36 +- 10.95` | `96.62 +- 7.43` | `3.29 +- 7.47` | `0.127 +- 0.050` |
-| `lightgbm_cqr_ucb` | `98.21 +- 1.93` | `99.80 +- 0.32` | `0.11 +- 0.17` | `0.163 +- 0.158` |
-| `lightgbm_cqr_tr_ucb` | `98.60 +- 1.40` | `99.80 +- 0.31` | `0.10 +- 0.16` | `0.000 +- 0.000` |
+| Method | Round 1 Best | Final Best-So-Far | Final Simple Regret | AUC Regret | First Optimum Round | Top-1% Hits | Top-3% Hits | Paired vs `greedy` (W-L, p) | Cumulative OOD Pick Frac |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `random` | `73.13 +- 16.08` | `90.14 +- 7.48` | `9.83 +- 7.43` | `14.56 +- 7.84` | `6.70 +- 0.95` | `0.50 +- 0.71` | `1.30 +- 1.25` | `0-10, p = 0.002` | `0.237 +- 0.050` |
+| `greedy` | `97.00 +- 2.34` | `99.11 +- 0.75` | `0.85 +- 0.79` | `1.48 +- 0.84` | `6.30 +- 1.57` | `10.30 +- 3.74` | `24.20 +- 6.39` | `-` | `0.050 +- 0.031` |
+| `unconstrained_conformal_ucb` | `96.17 +- 4.68` | `99.43 +- 0.57` | `0.53 +- 0.60` | `1.55 +- 1.10` | `6.30 +- 1.16` | `12.40 +- 2.72` | `26.70 +- 3.89` | `5-4, p = 1.000` | `0.183 +- 0.129` |
+| `tr_conformal_ucb` | `97.24 +- 1.83` | `99.51 +- 0.54` | `0.45 +- 0.56` | `1.04 +- 0.46` | `6.40 +- 1.07` | `11.30 +- 3.50` | `24.90 +- 7.17` | `6-3, p = 0.508` | `0.000 +- 0.000` |
+| `tr_conformal_ei` | `93.21 +- 5.35` | `98.93 +- 1.96` | `1.03 +- 1.95` | `3.28 +- 2.81` | `6.10 +- 1.60` | `6.10 +- 3.11` | `13.30 +- 6.90` | `2-8, p = 0.109` | `0.000 +- 0.000` |
+| `tr_plate_qei` | `96.90 +- 1.79` | `99.64 +- 0.24` | `0.32 +- 0.26` | `1.05 +- 0.38` | `6.60 +- 0.97` | `15.70 +- 3.89` | `32.10 +- 5.34` | `6-4, p = 0.754` | `0.000 +- 0.000` |
+| `gp_ei` | `85.97 +- 10.97` | `95.81 +- 5.87` | `4.15 +- 5.89` | `7.29 +- 6.55` | `6.40 +- 1.07` | `4.60 +- 3.31` | `13.50 +- 9.85` | `1-9, p = 0.021` | `0.100 +- 0.073` |
+| `lightgbm_cqr_ucb` | `96.03 +- 3.77` | `99.16 +- 0.86` | `0.80 +- 0.89` | `1.88 +- 1.87` | `5.00 +- 2.71` | `9.70 +- 3.30` | `23.10 +- 6.14` | `5-5, p = 1.000` | `0.371 +- 0.249` |
+| `lightgbm_cqr_tr_ucb` | `97.24 +- 1.87` | `99.51 +- 0.40` | `0.45 +- 0.43` | `1.59 +- 1.48` | `5.70 +- 2.31` | `11.40 +- 3.57` | `24.90 +- 4.25` | `5-5, p = 1.000` | `0.000 +- 0.000` |
+
+- **Trust-region verdict**: trust-region conformal acquisition beats `greedy` on paired AUC regret on `2` of `3` datasets, and keeps zero out-of-domain picks.
 
 ### Bit-Packed Vectorized Tanimoto Conformal Gate & Parallel `B=8` Plate `qEI` (`results/r13_batch_qei_squeeze.json`)
 
@@ -278,6 +308,137 @@ CPU sequential campaign evaluation (`10` seeds, `6` rounds x `8` candidates/roun
 | `tr_conformal_ei` | `93.40 +- 3.94` | `98.31 +- 1.65` | `1.65 +- 1.57` | `4.60 +- 1.65` | `11.80 +- 4.66` | `0.349 +- 0.033` | `0.000 +- 0.000` |
 | `tr_conformal_ucb` | `96.39 +- 2.15` | `99.11 +- 0.75` | `0.85 +- 0.79` | `10.20 +- 3.77` | `23.70 +- 5.68` | `0.242 +- 0.034` | `0.000 +- 0.000` |
 | `tr_plate_qei` | `95.90 +- 1.97` | `99.40 +- 0.41` | `0.56 +- 0.45` | `13.20 +- 3.61` | `29.50 +- 4.14` | `0.286 +- 0.028` | `0.000 +- 0.000` |
+
+### Query Coverage of Acquired Picks (`results/query_coverage_campaign.json`)
+
+Coverage of the interval each pick carried **before** its label was revealed (`alpha = 0.1`, `10` seeds x `6` rounds x `B = 8`, `n = 480` picks per method and dataset). Acquisition is a selection effect, so the nominal `0.90` marginal guarantee does not carry over to the picks: the `FCS` column is the feedback-covariate-shift-weighted interval, which applies only to the softmax arms, and `acq_mondrian` / `sel_cond` are the selection-aware calibrations of the same picks (#46):
+
+#### `esol_delaney`
+
+| Method | Cumulative Query Coverage | Round-1 Coverage | Median Width | Infinite Frac | FCS Coverage | `acq_mondrian` Coverage (Round 1) | `sel_cond` Coverage (Round 1) | Top-3% Hits | Final Simple Regret |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `random` | `0.8938` | `0.9375` | `4.478` | `0.0000` | - | - | - | `1.60` | `0.6047` |
+| `greedy` | `0.9854` | `0.9750` | `4.171` | `0.0000` | - | `0.9458` (`0.9500`) | `0.9333` (`0.9375`) | `12.60` | `0.0034` |
+| `tr_conformal_ei` | `0.9729` | `0.9250` | `4.224` | `0.0000` | - | `0.9625` (`0.9500`) | `0.9542` (`0.9500`) | `9.00` | `0.1064` |
+| `tr_conformal_ucb` | `0.9792` | `0.9500` | `4.109` | `0.0000` | - | `0.9625` (`0.9750`) | `0.9521` (`0.9500`) | `10.80` | `0.0034` |
+| `tr_plate_qei` | `0.9375` | `0.8250` | `4.082` | `0.0000` | - | `0.9292` (`0.8625`) | `0.9187` (`0.8625`) | `13.20` | `0.0034` |
+| `softmax_ucb_T0.25` | `0.9771` | `0.9875` | `4.503` | `0.0000` | `0.9292` | - | - | `7.60` | `0.0544` |
+| `softmax_ucb_T1.0` | `0.9417` | `0.9375` | `4.450` | `0.0000` | `0.8958` | - | - | `3.00` | `0.4694` |
+| `softmax_ucb_T4.0` | `0.8958` | `0.9000` | `4.416` | `0.0000` | `0.8958` | - | - | `1.60` | `0.6064` |
+| `conformal_selection` | `0.9333` | `0.8500` | `4.099` | `0.0000` | - | `0.9313` (`0.9000`) | `0.9208` (`0.9000`) | `13.10` | `0.0034` |
+
+#### `direct_arylation_shields`
+
+| Method | Cumulative Query Coverage | Round-1 Coverage | Median Width | Infinite Frac | FCS Coverage | `acq_mondrian` Coverage (Round 1) | `sel_cond` Coverage (Round 1) | Top-3% Hits | Final Simple Regret |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `random` | `0.8833` | `0.8250` | `54.048` | `0.0000` | - | - | - | `2.50` | `9.3810` |
+| `greedy` | `0.7688` | `0.6750` | `68.243` | `0.0000` | - | `0.9000` (`0.9875`) | `0.9083` (`0.9625`) | `12.10` | `6.0410` |
+| `tr_conformal_ei` | `0.7521` | `0.6250` | `73.268` | `0.0000` | - | `0.9146` (`0.9500`) | `0.9104` (`0.8125`) | `11.20` | `4.6580` |
+| `tr_conformal_ucb` | `0.7708` | `0.6250` | `67.317` | `0.0000` | - | `0.8896` (`0.9000`) | `0.8667` (`0.7625`) | `13.80` | `2.7990` |
+| `tr_plate_qei` | `0.6708` | `0.3375` | `63.129` | `0.0000` | - | `0.8250` (`0.6875`) | `0.8229` (`0.6375`) | `20.10` | `1.1150` |
+| `softmax_ucb_T0.25` | `0.8375` | `0.8750` | `70.235` | `0.0000` | `0.8729` | - | - | `11.20` | `1.5420` |
+| `softmax_ucb_T1.0` | `0.8583` | `0.9125` | `65.104` | `0.0000` | `0.9208` | - | - | `4.00` | `8.2850` |
+| `softmax_ucb_T4.0` | `0.8833` | `0.9125` | `57.495` | `0.0000` | `0.8938` | - | - | `1.90` | `10.3710` |
+| `conformal_selection` | `0.6708` | `0.3375` | `63.129` | `0.0000` | - | `0.8250` (`0.6875`) | `0.8229` (`0.6375`) | `20.10` | `1.1150` |
+
+#### `buchwald_hartwig_doyle`
+
+| Method | Cumulative Query Coverage | Round-1 Coverage | Median Width | Infinite Frac | FCS Coverage | `acq_mondrian` Coverage (Round 1) | `sel_cond` Coverage (Round 1) | Top-3% Hits | Final Simple Regret |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `random` | `0.9250` | `0.9250` | `50.813` | `0.0000` | - | - | - | `1.30` | `9.8260` |
+| `greedy` | `0.9938` | `1.0000` | `40.436` | `0.0000` | - | `0.9938` (`1.0000`) | `0.9729` (`1.0000`) | `24.20` | `0.8532` |
+| `tr_conformal_ei` | `0.9604` | `0.9875` | `54.314` | `0.0000` | - | `0.9563` (`0.9750`) | `0.8979` (`0.9375`) | `11.80` | `1.6533` |
+| `tr_conformal_ucb` | `0.9938` | `1.0000` | `41.383` | `0.0000` | - | `0.9958` (`1.0000`) | `0.9750` (`1.0000`) | `23.70` | `0.8532` |
+| `tr_plate_qei` | `0.9812` | `0.9750` | `40.361` | `0.0000` | - | `0.9833` (`0.9750`) | `0.9583` (`0.9625`) | `29.50` | `0.5621` |
+| `softmax_ucb_T0.25` | `0.9563` | `0.9750` | `51.037` | `0.0000` | `0.8792` | - | - | `15.80` | `0.8443` |
+| `softmax_ucb_T1.0` | `0.9187` | `0.9500` | `53.561` | `0.0000` | `0.9229` | - | - | `5.10` | `2.6743` |
+| `softmax_ucb_T4.0` | `0.8917` | `0.9250` | `52.210` | `0.0000` | `0.8938` | - | - | `2.40` | `6.7760` |
+| `conformal_selection` | `0.9812` | `0.9750` | `40.697` | `0.0000` | - | `0.9833` (`0.9750`) | `0.9583` (`0.9625`) | `29.10` | `0.5621` |
+
+- **`acq_mondrian` on `direct_arylation_shields`**: `tr_plate_qei` `0.8250` cumulative / `0.6875` round-1 (`0.0000` infinite), `tr_conformal_ucb` `0.8896` cumulative / `0.9000` round-1 (`0.0000` infinite); gate (`>= 0.85` cumulative and `>= 0.80` round-1): `false`; `buchwald_hartwig_doyle` median width growth within 25%: `false`.
+- **`sel_cond` on `direct_arylation_shields`**: `tr_plate_qei` `0.8229` cumulative / `0.6375` round-1 (`0.0000` infinite), `tr_conformal_ucb` `0.8667` cumulative / `0.7625` round-1 (`0.0000` infinite); gate (`>= 0.85` cumulative and `>= 0.80` round-1): `false`; `buchwald_hartwig_doyle` median width growth within 25%: `true`.
+- **Known limitation**: no selection-aware arm reaches the `0.85` cumulative / `0.80` round-1 query coverage gate on `direct_arylation_shields`. Deterministic acquisition (argmax, conformal UCB/EI, plate qEI) picks exactly the candidates whose intervals are least trustworthy, and the marginal `1 - alpha` guarantee does not transfer to them. Intervals on *picked* points on that dataset are reported as undercovering, and only the randomized softmax arms carry an FCS-corrected guarantee.
+
+### Conformal Plate Selection Power & Realized FDR (`results/conformal_selection_power.json`)
+
+Jin-Candes conformal p-values for "outcome exceeds `c`" with Benjamini-Hochberg selection on the round-0 plate splits (`10` seeds, `alpha`-free, `q in {0.1, 0.2, 0.3}`). Only `base` (calibration split) and `cv_pool` (calibration pooled with 5-fold cross-fitted training scores) keep the realized FDR at or below `q`; the `prefilter50` variants pick candidates by their own predictions, break exchangeability and are reported as negative results:
+
+#### `esol_delaney` (`n = 1123`, top-3% threshold `0.5134`, top-10% threshold `-0.492`)
+
+| Threshold | `q` | Variant | Mean Selected | Min Selected | Mean Realized FDR | Max Realized FDR | Mean FDR `<= q` |
+|---|---:|---|---:|---:|---:|---:|---|
+| `top3pct` | `0.1` | `base` | `0.00` | `0` | `0.0000` | `0.0000` | `true` |
+| `top3pct` | `0.1` | `prefilter50` | `50.00` | `50` | `0.8120` | `0.9200` | `false` |
+| `top3pct` | `0.1` | `cv_pool` | `0.00` | `0` | `0.0000` | `0.0000` | `true` |
+| `top3pct` | `0.1` | `cv_pool+prefilter50` | `47.80` | `28` | `0.7427` | `0.8800` | `false` |
+| `top3pct` | `0.2` | `base` | `8.50` | `0` | `0.0847` | `0.8471` | `true` |
+| `top3pct` | `0.2` | `prefilter50` | `50.00` | `50` | `0.8120` | `0.9200` | `false` |
+| `top3pct` | `0.2` | `cv_pool` | `0.00` | `0` | `0.0000` | `0.0000` | `true` |
+| `top3pct` | `0.2` | `cv_pool+prefilter50` | `50.00` | `50` | `0.7600` | `0.8800` | `false` |
+| `top3pct` | `0.3` | `base` | `17.60` | `0` | `0.1716` | `0.8587` | `true` |
+| `top3pct` | `0.3` | `prefilter50` | `50.00` | `50` | `0.8120` | `0.9200` | `false` |
+| `top3pct` | `0.3` | `cv_pool` | `1.90` | `0` | `0.0579` | `0.5789` | `true` |
+| `top3pct` | `0.3` | `cv_pool+prefilter50` | `50.00` | `50` | `0.7600` | `0.8800` | `false` |
+| `top10pct` | `0.1` | `base` | `8.40` | `0` | `0.0452` | `0.4524` | `true` |
+| `top10pct` | `0.1` | `prefilter50` | `50.00` | `50` | `0.4400` | `0.5400` | `false` |
+| `top10pct` | `0.1` | `cv_pool` | `0.00` | `0` | `0.0000` | `0.0000` | `true` |
+| `top10pct` | `0.1` | `cv_pool+prefilter50` | `50.00` | `50` | `0.2700` | `0.4200` | `false` |
+| `top10pct` | `0.2` | `base` | `23.00` | `0` | `0.1540` | `0.6118` | `true` |
+| `top10pct` | `0.2` | `prefilter50` | `50.00` | `50` | `0.4400` | `0.5400` | `false` |
+| `top10pct` | `0.2` | `cv_pool` | `13.10` | `0` | `0.0792` | `0.3625` | `true` |
+| `top10pct` | `0.2` | `cv_pool+prefilter50` | `50.00` | `50` | `0.2700` | `0.4200` | `false` |
+| `top10pct` | `0.3` | `base` | `39.80` | `0` | `0.2272` | `0.6815` | `true` |
+| `top10pct` | `0.3` | `prefilter50` | `50.00` | `50` | `0.4400` | `0.5400` | `false` |
+| `top10pct` | `0.3` | `cv_pool` | `31.40` | `0` | `0.1785` | `0.5321` | `true` |
+| `top10pct` | `0.3` | `cv_pool+prefilter50` | `50.00` | `50` | `0.2700` | `0.4200` | `true` |
+
+- Largest FDR-controlled mean shortlist at `q <= 0.3`: **`50.00`** candidates; fills a `B = 8` plate: `true`.
+
+#### `direct_arylation_shields` (`n = 1728`, top-3% threshold `82.4991`, top-10% threshold `59.823`)
+
+| Threshold | `q` | Variant | Mean Selected | Min Selected | Mean Realized FDR | Max Realized FDR | Mean FDR `<= q` |
+|---|---:|---|---:|---:|---:|---:|---|
+| `top3pct` | `0.1` | `base` | `0.00` | `0` | `0.0000` | `0.0000` | `true` |
+| `top3pct` | `0.1` | `prefilter50` | `50.00` | `50` | `0.8140` | `1.0000` | `false` |
+| `top3pct` | `0.1` | `cv_pool` | `27.70` | `0` | `0.0870` | `0.8700` | `true` |
+| `top3pct` | `0.1` | `cv_pool+prefilter50` | `50.00` | `50` | `0.6300` | `0.7800` | `false` |
+| `top3pct` | `0.2` | `base` | `5.80` | `0` | `0.1000` | `1.0000` | `true` |
+| `top3pct` | `0.2` | `prefilter50` | `50.00` | `50` | `0.8140` | `1.0000` | `false` |
+| `top3pct` | `0.2` | `cv_pool` | `96.20` | `0` | `0.4577` | `0.8976` | `false` |
+| `top3pct` | `0.2` | `cv_pool+prefilter50` | `50.00` | `50` | `0.6300` | `0.7800` | `false` |
+| `top3pct` | `0.3` | `base` | `10.30` | `0` | `0.1622` | `1.0000` | `true` |
+| `top3pct` | `0.3` | `prefilter50` | `50.00` | `50` | `0.8140` | `1.0000` | `false` |
+| `top3pct` | `0.3` | `cv_pool` | `194.80` | `80` | `0.8225` | `0.9163` | `false` |
+| `top3pct` | `0.3` | `cv_pool+prefilter50` | `50.00` | `50` | `0.6300` | `0.7800` | `false` |
+| `top10pct` | `0.1` | `base` | `0.00` | `0` | `0.0000` | `0.0000` | `true` |
+| `top10pct` | `0.1` | `prefilter50` | `50.00` | `50` | `0.6020` | `0.9200` | `false` |
+| `top10pct` | `0.1` | `cv_pool` | `73.00` | `0` | `0.2393` | `0.6318` | `false` |
+| `top10pct` | `0.1` | `cv_pool+prefilter50` | `50.00` | `50` | `0.3380` | `0.5000` | `false` |
+| `top10pct` | `0.2` | `base` | `5.80` | `0` | `0.0914` | `0.9138` | `true` |
+| `top10pct` | `0.2` | `prefilter50` | `50.00` | `50` | `0.6020` | `0.9200` | `false` |
+| `top10pct` | `0.2` | `cv_pool` | `153.50` | `0` | `0.4377` | `0.6818` | `false` |
+| `top10pct` | `0.2` | `cv_pool+prefilter50` | `50.00` | `50` | `0.3380` | `0.5000` | `false` |
+| `top10pct` | `0.3` | `base` | `13.70` | `0` | `0.1880` | `0.9138` | `true` |
+| `top10pct` | `0.3` | `prefilter50` | `50.00` | `50` | `0.6020` | `0.9200` | `false` |
+| `top10pct` | `0.3` | `cv_pool` | `276.40` | `97` | `0.6337` | `0.7303` | `false` |
+| `top10pct` | `0.3` | `cv_pool+prefilter50` | `50.00` | `50` | `0.3380` | `0.5000` | `false` |
+
+- Largest FDR-controlled mean shortlist at `q <= 0.3`: **`27.70`** candidates; fills a `B = 8` plate: `true`.
+
+- Kill rule (fewer than `4` FDR-controlled selections everywhere): `false`.
+
+### Formal Molecular & Electrolyte Discovery (`results/formal_molecular_discovery.json`)
+
+Lean-aligned formal chemistry pre-kernel over a `270,000`-candidate combinatorial electrolyte space (documented in [`docs/FORMAL_MOLECULAR_DISCOVERY.md`](docs/FORMAL_MOLECULAR_DISCOVERY.md)): `97.19%` of candidates (`262,408 / 270,000`) are pruned in `5.73 ms` (`0.0212 us/candidate`), with `0` of `162` top-tier optima eliminated and `0` false negatives in a `1,500`-candidate audit of the pruned set:
+
+| Method | Hit Rate | Mean Oracle Evaluations to Hit | Median Wall Clock (s) | Mean Best Conductivity (`mS/cm`) |
+|---|---:|---:|---:|---:|
+| `unguided_random_search` | `1.00` | `1304.17` | `4.2353` | `17.830` |
+| `unguided_bo_ucb` | `0.00` | `1800.00` | `11.8493` | `13.539` |
+| `formal_mcts_try_again5_conformal_dpp` | `1.00` | `5.33` | `0.0288` | `17.329` |
+
+- Oracle-evaluation reduction: **`244.68x`** vs unguided random search and **`337.71x`** vs unguided surrogate UCB; wall-clock speedups `124.25x` / `280.04x`.
+- `Try-Again@5` counterexample self-correction on `500` out-of-domain proposals: `0.014` -> `0.840` valid-novel hit rate (`+82.6` percentage points, `2.076` mean repair attempts).
 
 ## Datasets
 

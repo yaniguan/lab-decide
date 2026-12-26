@@ -1,7 +1,7 @@
 {
-  "schema_version": "lab-decide-campaign-benchmark/v1",
+  "schema_version": "lab-decide-campaign-benchmark/v2",
   "data_source": "real_csv",
-  "elapsed_seconds": 422.303,
+  "elapsed_seconds": 741.353,
   "n_seeds": 10,
   "rounds": 6,
   "batch_size": 8,
@@ -11,10 +11,25 @@
     "unconstrained_conformal_ucb",
     "tr_conformal_ucb",
     "tr_conformal_ei",
+    "tr_plate_qei",
     "gp_ei",
     "lightgbm_cqr_ucb",
     "lightgbm_cqr_tr_ucb"
   ],
+  "trust_region_regret_claim": {
+    "datasets_with_trust_region_auc_win": 2,
+    "trust_region_methods_beating_greedy_by_dataset": {
+      "esol_delaney": [
+        "tr_conformal_ucb"
+      ],
+      "direct_arylation_shields": [
+        "lightgbm_cqr_tr_ucb"
+      ],
+      "buchwald_hartwig_doyle": []
+    },
+    "lowest_regret_claim_supported": true,
+    "statement": "trust-region conformal acquisition beats `greedy` on paired AUC regret on `2` of `3` datasets, and keeps zero out-of-domain picks."
+  },
   "datasets": [
     {
       "dataset_id": "esol_delaney",
@@ -24,263 +39,472 @@
       "encoding": "descriptors",
       "distance_metric": "euclidean",
       "split_fractions": [
-        0.15,
-        0.55,
-        0.15,
-        0.15
+        0.06,
+        0.74,
+        0.1,
+        0.1
       ],
       "n_clean": 1123,
       "n_seeds": 10,
       "rounds": 6,
       "batch_size": 8,
-      "lowest_mean_regret_method": "tr_conformal_ucb",
-      "methods_within_1se_of_best_regret": [
-        "tr_conformal_ucb",
-        "tr_conformal_ei",
+      "top1pct_threshold": 1.0068,
+      "top3pct_threshold": 0.5134,
+      "lowest_mean_regret_method": null,
+      "tied_lowest_mean_regret_methods": [
+        "gp_ei",
         "greedy",
-        "unconstrained_conformal_ucb",
+        "tr_conformal_ucb",
+        "tr_plate_qei"
+      ],
+      "final_regret_is_tied": true,
+      "methods_within_1se_of_best_regret": [
+        "tr_conformal_ei",
+        "unconstrained_conformal_ucb"
+      ],
+      "lowest_mean_auc_regret_method": "gp_ei",
+      "tied_lowest_mean_auc_regret_methods": [
         "gp_ei"
       ],
       "lowest_regret_trust_region_safe_method": "tr_conformal_ucb",
+      "trust_region_methods_beating_greedy_auc_regret": [
+        "tr_conformal_ucb"
+      ],
       "methods": {
         "random": {
           "method": "random",
           "final_best_so_far": {
-            "mean": 0.62,
-            "sd": 0.237346
+            "mean": 0.8857,
+            "sd": 0.284778
           },
           "final_simple_regret": {
-            "mean": 0.8884,
-            "sd": 0.297155
+            "mean": 0.6047,
+            "sd": 0.332654
           },
           "final_cumulative_ood_fraction": {
-            "mean": 0.19375,
-            "sd": 0.036812
+            "mean": 0.216667,
+            "sd": 0.080508
+          },
+          "auc_simple_regret": {
+            "mean": 1.243717,
+            "sd": 0.391305
+          },
+          "first_hit_round_censored": {
+            "mean": 6.9,
+            "sd": 0.316228
+          },
+          "n_seeds_reached_pool_optimum": 1,
+          "cumulative_top1pct_hits": {
+            "mean": 0.6,
+            "sd": 0.699206
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 1.6,
+            "sd": 0.843274
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": -0.6053,
-                "sd": 0.838989
+                "mean": -0.7166,
+                "sd": 1.017976
               },
               "simple_regret": {
-                "mean": 2.1137,
-                "sd": 0.931444
+                "mean": 2.207,
+                "sd": 0.911343
               },
               "round_ood_fraction": {
                 "mean": 0.2,
-                "sd": 0.120761
+                "sd": 0.134371
               },
               "cumulative_ood_fraction": {
                 "mean": 0.2,
-                "sd": 0.120761
+                "sd": 0.134371
               }
             },
             {
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": -0.1727,
-                "sd": 0.699276
+                "mean": -0.0201,
+                "sd": 0.684131
               },
               "simple_regret": {
-                "mean": 1.6811,
-                "sd": 0.771096
+                "mean": 1.5105,
+                "sd": 0.672329
+              },
+              "round_ood_fraction": {
+                "mean": 0.225,
+                "sd": 0.218899
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.2125,
+                "sd": 0.141912
+              }
+            },
+            {
+              "round": 3,
+              "n_acquired_total": 24,
+              "best_so_far": {
+                "mean": 0.1995,
+                "sd": 0.629241
+              },
+              "simple_regret": {
+                "mean": 1.2909,
+                "sd": 0.59291
+              },
+              "round_ood_fraction": {
+                "mean": 0.2125,
+                "sd": 0.156458
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.2125,
+                "sd": 0.121795
+              }
+            },
+            {
+              "round": 4,
+              "n_acquired_total": 32,
+              "best_so_far": {
+                "mean": 0.4488,
+                "sd": 0.603237
+              },
+              "simple_regret": {
+                "mean": 1.0416,
+                "sd": 0.560189
               },
               "round_ood_fraction": {
                 "mean": 0.1875,
                 "sd": 0.10623
               },
               "cumulative_ood_fraction": {
-                "mean": 0.19375,
-                "sd": 0.062152
-              }
-            },
-            {
-              "round": 3,
-              "n_acquired_total": 24,
-              "best_so_far": {
-                "mean": 0.1479,
-                "sd": 0.78391
-              },
-              "simple_regret": {
-                "mean": 1.3605,
-                "sd": 0.832831
-              },
-              "round_ood_fraction": {
-                "mean": 0.1875,
-                "sd": 0.135015
-              },
-              "cumulative_ood_fraction": {
-                "mean": 0.191667,
-                "sd": 0.059577
-              }
-            },
-            {
-              "round": 4,
-              "n_acquired_total": 32,
-              "best_so_far": {
-                "mean": 0.473,
-                "sd": 0.38896
-              },
-              "simple_regret": {
-                "mean": 1.0354,
-                "sd": 0.451937
-              },
-              "round_ood_fraction": {
-                "mean": 0.25,
-                "sd": 0.058926
-              },
-              "cumulative_ood_fraction": {
                 "mean": 0.20625,
-                "sd": 0.044683
+                "sd": 0.099041
               }
             },
             {
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 0.62,
-                "sd": 0.237346
+                "mean": 0.6828,
+                "sd": 0.439433
               },
               "simple_regret": {
-                "mean": 0.8884,
-                "sd": 0.297155
+                "mean": 0.8076,
+                "sd": 0.310525
               },
               "round_ood_fraction": {
-                "mean": 0.1875,
-                "sd": 0.147314
+                "mean": 0.225,
+                "sd": 0.153659
               },
               "cumulative_ood_fraction": {
-                "mean": 0.2025,
-                "sd": 0.051975
+                "mean": 0.21,
+                "sd": 0.0835
               }
             },
             {
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 0.62,
-                "sd": 0.237346
+                "mean": 0.8857,
+                "sd": 0.284778
               },
               "simple_regret": {
-                "mean": 0.8884,
-                "sd": 0.297155
+                "mean": 0.6047,
+                "sd": 0.332654
               },
               "round_ood_fraction": {
-                "mean": 0.15,
-                "sd": 0.114867
+                "mean": 0.25,
+                "sd": 0.155902
               },
               "cumulative_ood_fraction": {
-                "mean": 0.19375,
-                "sd": 0.036812
+                "mean": 0.216667,
+                "sd": 0.080508
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 0,
+            "seeds_worse_than_greedy": 10,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": 1.130817,
+            "p_value": 0.001953,
+            "beats_greedy": false
+          }
         },
         "greedy": {
           "method": "greedy",
           "final_best_so_far": {
-            "mean": 1.504,
-            "sd": 0.160083
+            "mean": 1.487,
+            "sd": 0.196075
           },
           "final_simple_regret": {
-            "mean": 0.0044,
-            "sd": 0.013914
+            "mean": 0.0034,
+            "sd": 0.010752
           },
           "final_cumulative_ood_fraction": {
-            "mean": 0.09375,
-            "sd": 0.077486
+            "mean": 0.077083,
+            "sd": 0.047151
+          },
+          "auc_simple_regret": {
+            "mean": 0.1129,
+            "sd": 0.137494
+          },
+          "first_hit_round_censored": {
+            "mean": 3.5,
+            "sd": 2.173067
+          },
+          "n_seeds_reached_pool_optimum": 9,
+          "cumulative_top1pct_hits": {
+            "mean": 5.9,
+            "sd": 1.852926
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 13.2,
+            "sd": 2.043961
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 1.375,
-                "sd": 0.235525
+                "mean": 1.147,
+                "sd": 0.380586
               },
               "simple_regret": {
-                "mean": 0.1334,
-                "sd": 0.202956
+                "mean": 0.3434,
+                "sd": 0.397033
               },
               "round_ood_fraction": {
-                "mean": 0.2125,
-                "sd": 0.195878
+                "mean": 0.15,
+                "sd": 0.153659
               },
               "cumulative_ood_fraction": {
-                "mean": 0.2125,
-                "sd": 0.195878
+                "mean": 0.15,
+                "sd": 0.153659
               }
             },
             {
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.311,
+                "sd": 0.286063
               },
               "simple_regret": {
-                "mean": 0.0044,
-                "sd": 0.013914
+                "mean": 0.1794,
+                "sd": 0.248934
               },
               "round_ood_fraction": {
-                "mean": 0.1125,
-                "sd": 0.149652
+                "mean": 0.1,
+                "sd": 0.114867
               },
               "cumulative_ood_fraction": {
-                "mean": 0.1625,
-                "sd": 0.129099
+                "mean": 0.125,
+                "sd": 0.077951
               }
             },
             {
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.399,
+                "sd": 0.250708
               },
               "simple_regret": {
-                "mean": 0.0044,
-                "sd": 0.013914
+                "mean": 0.0914,
+                "sd": 0.159588
               },
               "round_ood_fraction": {
-                "mean": 0.05,
-                "sd": 0.06455
+                "mean": 0.1125,
+                "sd": 0.190485
               },
               "cumulative_ood_fraction": {
-                "mean": 0.125,
-                "sd": 0.083333
+                "mean": 0.120833,
+                "sd": 0.079665
               }
             },
             {
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.437,
+                "sd": 0.230268
               },
               "simple_regret": {
-                "mean": 0.0044,
-                "sd": 0.013914
+                "mean": 0.0534,
+                "sd": 0.14709
               },
               "round_ood_fraction": {
-                "mean": 0.05,
-                "sd": 0.120761
+                "mean": 0.0125,
+                "sd": 0.039528
               },
               "cumulative_ood_fraction": {
-                "mean": 0.10625,
-                "sd": 0.08615
+                "mean": 0.09375,
+                "sd": 0.058926
               }
             },
             {
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.484,
+                "sd": 0.199789
+              },
+              "simple_regret": {
+                "mean": 0.0064,
+                "sd": 0.011768
+              },
+              "round_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.075,
+                "sd": 0.04714
+              }
+            },
+            {
+              "round": 6,
+              "n_acquired_total": 48,
+              "best_so_far": {
+                "mean": 1.487,
+                "sd": 0.196075
+              },
+              "simple_regret": {
+                "mean": 0.0034,
+                "sd": 0.010752
+              },
+              "round_ood_fraction": {
+                "mean": 0.0875,
+                "sd": 0.118585
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.077083,
+                "sd": 0.047151
+              }
+            }
+          ]
+        },
+        "unconstrained_conformal_ucb": {
+          "method": "unconstrained_conformal_ucb",
+          "final_best_so_far": {
+            "mean": 1.486,
+            "sd": 0.198225
+          },
+          "final_simple_regret": {
+            "mean": 0.0044,
+            "sd": 0.013914
+          },
+          "final_cumulative_ood_fraction": {
+            "mean": 0.254167,
+            "sd": 0.124148
+          },
+          "auc_simple_regret": {
+            "mean": 0.160333,
+            "sd": 0.295395
+          },
+          "first_hit_round_censored": {
+            "mean": 2.7,
+            "sd": 1.828782
+          },
+          "n_seeds_reached_pool_optimum": 9,
+          "cumulative_top1pct_hits": {
+            "mean": 5.9,
+            "sd": 1.911951
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 13.7,
+            "sd": 2.311805
+          },
+          "rounds": [
+            {
+              "round": 1,
+              "n_acquired_total": 8,
+              "best_so_far": {
+                "mean": 0.6684,
+                "sd": 1.710195
+              },
+              "simple_regret": {
+                "mean": 0.822,
+                "sd": 1.578217
+              },
+              "round_ood_fraction": {
+                "mean": 0.6,
+                "sd": 0.210819
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.6,
+                "sd": 0.210819
+              }
+            },
+            {
+              "round": 2,
+              "n_acquired_total": 16,
+              "best_so_far": {
+                "mean": 1.422,
+                "sd": 0.257242
+              },
+              "simple_regret": {
+                "mean": 0.0684,
+                "sd": 0.155589
+              },
+              "round_ood_fraction": {
+                "mean": 0.2375,
+                "sd": 0.297268
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.41875,
+                "sd": 0.228313
+              }
+            },
+            {
+              "round": 3,
+              "n_acquired_total": 24,
+              "best_so_far": {
+                "mean": 1.446,
+                "sd": 0.234009
+              },
+              "simple_regret": {
+                "mean": 0.0444,
+                "sd": 0.089531
+              },
+              "round_ood_fraction": {
+                "mean": 0.3125,
+                "sd": 0.334633
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.383333,
+                "sd": 0.244381
+              }
+            },
+            {
+              "round": 4,
+              "n_acquired_total": 32,
+              "best_so_far": {
+                "mean": 1.472,
+                "sd": 0.230786
+              },
+              "simple_regret": {
+                "mean": 0.0184,
+                "sd": 0.058186
+              },
+              "round_ood_fraction": {
+                "mean": 0.0875,
+                "sd": 0.186804
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.309375,
+                "sd": 0.19679
+              }
+            },
+            {
+              "round": 5,
+              "n_acquired_total": 40,
+              "best_so_far": {
+                "mean": 1.486,
+                "sd": 0.198225
               },
               "simple_regret": {
                 "mean": 0.0044,
@@ -291,194 +515,82 @@
                 "sd": 0.088388
               },
               "cumulative_ood_fraction": {
-                "mean": 0.0975,
-                "sd": 0.082874
+                "mean": 0.26,
+                "sd": 0.152843
               }
             },
             {
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.486,
+                "sd": 0.198225
               },
               "simple_regret": {
                 "mean": 0.0044,
                 "sd": 0.013914
               },
               "round_ood_fraction": {
-                "mean": 0.075,
-                "sd": 0.158114
+                "mean": 0.225,
+                "sd": 0.327024
               },
               "cumulative_ood_fraction": {
-                "mean": 0.09375,
-                "sd": 0.077486
+                "mean": 0.254167,
+                "sd": 0.124148
               }
             }
-          ]
-        },
-        "unconstrained_conformal_ucb": {
-          "method": "unconstrained_conformal_ucb",
-          "final_best_so_far": {
-            "mean": 1.504,
-            "sd": 0.160083
-          },
-          "final_simple_regret": {
-            "mean": 0.0044,
-            "sd": 0.013914
-          },
-          "final_cumulative_ood_fraction": {
-            "mean": 0.270833,
-            "sd": 0.141299
-          },
-          "rounds": [
-            {
-              "round": 1,
-              "n_acquired_total": 8,
-              "best_so_far": {
-                "mean": 1.195,
-                "sd": 0.376482
-              },
-              "simple_regret": {
-                "mean": 0.3134,
-                "sd": 0.351606
-              },
-              "round_ood_fraction": {
-                "mean": 0.65,
-                "sd": 0.316228
-              },
-              "cumulative_ood_fraction": {
-                "mean": 0.65,
-                "sd": 0.316228
-              }
-            },
-            {
-              "round": 2,
-              "n_acquired_total": 16,
-              "best_so_far": {
-                "mean": 1.473,
-                "sd": 0.251133
-              },
-              "simple_regret": {
-                "mean": 0.0354,
-                "sd": 0.111945
-              },
-              "round_ood_fraction": {
-                "mean": 0.2875,
-                "sd": 0.317597
-              },
-              "cumulative_ood_fraction": {
-                "mean": 0.46875,
-                "sd": 0.232457
-              }
-            },
-            {
-              "round": 3,
-              "n_acquired_total": 24,
-              "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
-              },
-              "simple_regret": {
-                "mean": 0.0044,
-                "sd": 0.013914
-              },
-              "round_ood_fraction": {
-                "mean": 0.0875,
-                "sd": 0.084369
-              },
-              "cumulative_ood_fraction": {
-                "mean": 0.341667,
-                "sd": 0.180876
-              }
-            },
-            {
-              "round": 4,
-              "n_acquired_total": 32,
-              "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
-              },
-              "simple_regret": {
-                "mean": 0.0044,
-                "sd": 0.013914
-              },
-              "round_ood_fraction": {
-                "mean": 0.1875,
-                "sd": 0.277951
-              },
-              "cumulative_ood_fraction": {
-                "mean": 0.303125,
-                "sd": 0.182841
-              }
-            },
-            {
-              "round": 5,
-              "n_acquired_total": 40,
-              "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
-              },
-              "simple_regret": {
-                "mean": 0.0044,
-                "sd": 0.013914
-              },
-              "round_ood_fraction": {
-                "mean": 0.2,
-                "sd": 0.188193
-              },
-              "cumulative_ood_fraction": {
-                "mean": 0.2825,
-                "sd": 0.151863
-              }
-            },
-            {
-              "round": 6,
-              "n_acquired_total": 48,
-              "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
-              },
-              "simple_regret": {
-                "mean": 0.0044,
-                "sd": 0.013914
-              },
-              "round_ood_fraction": {
-                "mean": 0.2125,
-                "sd": 0.212867
-              },
-              "cumulative_ood_fraction": {
-                "mean": 0.270833,
-                "sd": 0.141299
-              }
-            }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 4,
+            "seeds_worse_than_greedy": 3,
+            "seeds_tied": 3,
+            "mean_auc_regret_difference": 0.047433,
+            "p_value": 1.0,
+            "beats_greedy": false
+          }
         },
         "tr_conformal_ucb": {
           "method": "tr_conformal_ucb",
           "final_best_so_far": {
-            "mean": 1.504,
-            "sd": 0.160083
+            "mean": 1.487,
+            "sd": 0.196075
           },
           "final_simple_regret": {
-            "mean": 0.0044,
-            "sd": 0.013914
+            "mean": 0.0034,
+            "sd": 0.010752
           },
           "final_cumulative_ood_fraction": {
             "mean": 0.0,
             "sd": 0.0
+          },
+          "auc_simple_regret": {
+            "mean": 0.041733,
+            "sd": 0.061454
+          },
+          "first_hit_round_censored": {
+            "mean": 2.4,
+            "sd": 1.897367
+          },
+          "n_seeds_reached_pool_optimum": 9,
+          "cumulative_top1pct_hits": {
+            "mean": 5.9,
+            "sd": 1.449138
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 12.9,
+            "sd": 1.595131
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 1.401,
-                "sd": 0.32875
+                "mean": 1.31,
+                "sd": 0.357398
               },
               "simple_regret": {
-                "mean": 0.1074,
-                "sd": 0.298613
+                "mean": 0.1804,
+                "sd": 0.312107
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -493,12 +605,12 @@
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 1.409,
-                "sd": 0.319286
+                "mean": 1.461,
+                "sd": 0.199469
               },
               "simple_regret": {
-                "mean": 0.0994,
-                "sd": 0.29919
+                "mean": 0.0294,
+                "sd": 0.075272
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -513,12 +625,12 @@
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.462,
+                "sd": 0.2001
               },
               "simple_regret": {
-                "mean": 0.0044,
-                "sd": 0.013914
+                "mean": 0.0284,
+                "sd": 0.075624
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -533,8 +645,8 @@
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.486,
+                "sd": 0.198225
               },
               "simple_regret": {
                 "mean": 0.0044,
@@ -553,8 +665,8 @@
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.486,
+                "sd": 0.198225
               },
               "simple_regret": {
                 "mean": 0.0044,
@@ -573,12 +685,12 @@
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.487,
+                "sd": 0.196075
               },
               "simple_regret": {
-                "mean": 0.0044,
-                "sd": 0.013914
+                "mean": 0.0034,
+                "sd": 0.010752
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -589,13 +701,21 @@
                 "sd": 0.0
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 7,
+            "seeds_worse_than_greedy": 0,
+            "seeds_tied": 3,
+            "mean_auc_regret_difference": -0.071167,
+            "p_value": 0.015625,
+            "beats_greedy": true
+          }
         },
         "tr_conformal_ei": {
           "method": "tr_conformal_ei",
           "final_best_so_far": {
-            "mean": 1.504,
-            "sd": 0.160083
+            "mean": 1.486,
+            "sd": 0.198225
           },
           "final_simple_regret": {
             "mean": 0.0044,
@@ -605,17 +725,34 @@
             "mean": 0.0,
             "sd": 0.0
           },
+          "auc_simple_regret": {
+            "mean": 0.115,
+            "sd": 0.117888
+          },
+          "first_hit_round_censored": {
+            "mean": 3.0,
+            "sd": 2.211083
+          },
+          "n_seeds_reached_pool_optimum": 9,
+          "cumulative_top1pct_hits": {
+            "mean": 6.3,
+            "sd": 1.888562
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 12.5,
+            "sd": 1.95789
+          },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 1.351,
-                "sd": 0.338081
+                "mean": 1.116,
+                "sd": 0.381407
               },
               "simple_regret": {
-                "mean": 0.1574,
-                "sd": 0.319744
+                "mean": 0.3744,
+                "sd": 0.394741
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -630,12 +767,12 @@
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 1.454,
-                "sd": 0.208071
+                "mean": 1.3344,
+                "sd": 0.263503
               },
               "simple_regret": {
-                "mean": 0.0544,
-                "sd": 0.157177
+                "mean": 0.156,
+                "sd": 0.21669
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -650,8 +787,170 @@
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.416,
+                "sd": 0.22167
+              },
+              "simple_regret": {
+                "mean": 0.0744,
+                "sd": 0.154841
+              },
+              "round_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              }
+            },
+            {
+              "round": 4,
+              "n_acquired_total": 32,
+              "best_so_far": {
+                "mean": 1.438,
+                "sd": 0.198763
+              },
+              "simple_regret": {
+                "mean": 0.0524,
+                "sd": 0.099821
+              },
+              "round_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              }
+            },
+            {
+              "round": 5,
+              "n_acquired_total": 40,
+              "best_so_far": {
+                "mean": 1.462,
+                "sd": 0.2001
+              },
+              "simple_regret": {
+                "mean": 0.0284,
+                "sd": 0.075624
+              },
+              "round_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              }
+            },
+            {
+              "round": 6,
+              "n_acquired_total": 48,
+              "best_so_far": {
+                "mean": 1.486,
+                "sd": 0.198225
+              },
+              "simple_regret": {
+                "mean": 0.0044,
+                "sd": 0.013914
+              },
+              "round_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              }
+            }
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 5,
+            "seeds_worse_than_greedy": 2,
+            "seeds_tied": 3,
+            "mean_auc_regret_difference": 0.0021,
+            "p_value": 0.453125,
+            "beats_greedy": false
+          }
+        },
+        "tr_plate_qei": {
+          "method": "tr_plate_qei",
+          "final_best_so_far": {
+            "mean": 1.487,
+            "sd": 0.196075
+          },
+          "final_simple_regret": {
+            "mean": 0.0034,
+            "sd": 0.010752
+          },
+          "final_cumulative_ood_fraction": {
+            "mean": 0.0,
+            "sd": 0.0
+          },
+          "auc_simple_regret": {
+            "mean": 0.0169,
+            "sd": 0.026749
+          },
+          "first_hit_round_censored": {
+            "mean": 2.4,
+            "sd": 1.776388
+          },
+          "n_seeds_reached_pool_optimum": 9,
+          "cumulative_top1pct_hits": {
+            "mean": 5.8,
+            "sd": 1.316561
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 10.9,
+            "sd": 1.791957
+          },
+          "rounds": [
+            {
+              "round": 1,
+              "n_acquired_total": 8,
+              "best_so_far": {
+                "mean": 1.411,
+                "sd": 0.222284
+              },
+              "simple_regret": {
+                "mean": 0.0794,
+                "sd": 0.152313
+              },
+              "round_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              }
+            },
+            {
+              "round": 2,
+              "n_acquired_total": 16,
+              "best_so_far": {
+                "mean": 1.484,
+                "sd": 0.197214
+              },
+              "simple_regret": {
+                "mean": 0.0064,
+                "sd": 0.01385
+              },
+              "round_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              }
+            },
+            {
+              "round": 3,
+              "n_acquired_total": 24,
+              "best_so_far": {
+                "mean": 1.486,
+                "sd": 0.198225
               },
               "simple_regret": {
                 "mean": 0.0044,
@@ -670,8 +969,8 @@
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.486,
+                "sd": 0.198225
               },
               "simple_regret": {
                 "mean": 0.0044,
@@ -690,12 +989,12 @@
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.487,
+                "sd": 0.196075
               },
               "simple_regret": {
-                "mean": 0.0044,
-                "sd": 0.013914
+                "mean": 0.0034,
+                "sd": 0.010752
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -710,12 +1009,12 @@
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.487,
+                "sd": 0.196075
               },
               "simple_regret": {
-                "mean": 0.0044,
-                "sd": 0.013914
+                "mean": 0.0034,
+                "sd": 0.010752
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -726,307 +1025,382 @@
                 "sd": 0.0
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 8,
+            "seeds_worse_than_greedy": 0,
+            "seeds_tied": 2,
+            "mean_auc_regret_difference": -0.096,
+            "p_value": 0.007812,
+            "beats_greedy": true
+          }
         },
         "gp_ei": {
           "method": "gp_ei",
           "final_best_so_far": {
-            "mean": 1.504,
-            "sd": 0.160083
+            "mean": 1.487,
+            "sd": 0.196075
           },
           "final_simple_regret": {
-            "mean": 0.0044,
-            "sd": 0.013914
+            "mean": 0.0034,
+            "sd": 0.010752
           },
           "final_cumulative_ood_fraction": {
-            "mean": 0.302083,
-            "sd": 0.07099
+            "mean": 0.372917,
+            "sd": 0.088634
+          },
+          "auc_simple_regret": {
+            "mean": 0.015067,
+            "sd": 0.023736
+          },
+          "first_hit_round_censored": {
+            "mean": 2.0,
+            "sd": 1.885618
+          },
+          "n_seeds_reached_pool_optimum": 9,
+          "cumulative_top1pct_hits": {
+            "mean": 5.0,
+            "sd": 1.414214
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 12.5,
+            "sd": 1.779513
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 1.45,
-                "sd": 0.251794
+                "mean": 1.422,
+                "sd": 0.231027
               },
               "simple_regret": {
-                "mean": 0.0584,
-                "sd": 0.12654
+                "mean": 0.0684,
+                "sd": 0.106807
               },
               "round_ood_fraction": {
-                "mean": 0.65,
-                "sd": 0.210819
+                "mean": 0.375,
+                "sd": 0.294628
               },
               "cumulative_ood_fraction": {
-                "mean": 0.65,
-                "sd": 0.210819
+                "mean": 0.375,
+                "sd": 0.294628
               }
             },
             {
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 1.473,
-                "sd": 0.251133
+                "mean": 1.484,
+                "sd": 0.202386
               },
               "simple_regret": {
-                "mean": 0.0354,
-                "sd": 0.111945
+                "mean": 0.0064,
+                "sd": 0.01463
               },
               "round_ood_fraction": {
-                "mean": 0.4375,
-                "sd": 0.244736
+                "mean": 0.6375,
+                "sd": 0.216105
               },
               "cumulative_ood_fraction": {
-                "mean": 0.54375,
-                "sd": 0.141452
+                "mean": 0.50625,
+                "sd": 0.172929
               }
             },
             {
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.486,
+                "sd": 0.198225
               },
               "simple_regret": {
                 "mean": 0.0044,
                 "sd": 0.013914
               },
               "round_ood_fraction": {
-                "mean": 0.2875,
-                "sd": 0.144938
+                "mean": 0.5375,
+                "sd": 0.263852
               },
               "cumulative_ood_fraction": {
-                "mean": 0.458333,
-                "sd": 0.094199
+                "mean": 0.516667,
+                "sd": 0.129099
               }
             },
             {
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.486,
+                "sd": 0.198225
               },
               "simple_regret": {
                 "mean": 0.0044,
                 "sd": 0.013914
               },
               "round_ood_fraction": {
-                "mean": 0.1875,
-                "sd": 0.179215
+                "mean": 0.25,
+                "sd": 0.144338
               },
               "cumulative_ood_fraction": {
-                "mean": 0.390625,
-                "sd": 0.104427
+                "mean": 0.45,
+                "sd": 0.093402
               }
             },
             {
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.487,
+                "sd": 0.196075
               },
               "simple_regret": {
-                "mean": 0.0044,
-                "sd": 0.013914
+                "mean": 0.0034,
+                "sd": 0.010752
               },
               "round_ood_fraction": {
-                "mean": 0.1,
-                "sd": 0.141912
+                "mean": 0.2,
+                "sd": 0.197203
               },
               "cumulative_ood_fraction": {
-                "mean": 0.3325,
-                "sd": 0.079974
+                "mean": 0.4,
+                "sd": 0.07728
               }
             },
             {
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 1.504,
-                "sd": 0.160083
+                "mean": 1.487,
+                "sd": 0.196075
               },
               "simple_regret": {
-                "mean": 0.0044,
-                "sd": 0.013914
+                "mean": 0.0034,
+                "sd": 0.010752
               },
               "round_ood_fraction": {
-                "mean": 0.15,
-                "sd": 0.174801
+                "mean": 0.2375,
+                "sd": 0.266471
               },
               "cumulative_ood_fraction": {
-                "mean": 0.302083,
-                "sd": 0.07099
+                "mean": 0.372917,
+                "sd": 0.088634
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 6,
+            "seeds_worse_than_greedy": 1,
+            "seeds_tied": 3,
+            "mean_auc_regret_difference": -0.097833,
+            "p_value": 0.125,
+            "beats_greedy": false
+          }
         },
         "lightgbm_cqr_ucb": {
           "method": "lightgbm_cqr_ucb",
           "final_best_so_far": {
-            "mean": 1.27,
-            "sd": 0.332466
+            "mean": 1.2668,
+            "sd": 0.271221
           },
           "final_simple_regret": {
-            "mean": 0.2384,
-            "sd": 0.283351
+            "mean": 0.2236,
+            "sd": 0.20791
           },
           "final_cumulative_ood_fraction": {
-            "mean": 0.404167,
-            "sd": 0.248102
+            "mean": 0.433333,
+            "sd": 0.336902
+          },
+          "auc_simple_regret": {
+            "mean": 0.696333,
+            "sd": 0.622779
+          },
+          "first_hit_round_censored": {
+            "mean": 5.4,
+            "sd": 2.412928
+          },
+          "n_seeds_reached_pool_optimum": 4,
+          "cumulative_top1pct_hits": {
+            "mean": 2.3,
+            "sd": 1.337494
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 4.3,
+            "sd": 1.888562
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 0.6062,
-                "sd": 0.951292
+                "mean": -0.279,
+                "sd": 1.718691
               },
               "simple_regret": {
-                "mean": 0.9022,
-                "sd": 0.970765
+                "mean": 1.7694,
+                "sd": 1.698948
               },
               "round_ood_fraction": {
-                "mean": 0.55,
-                "sd": 0.41332
+                "mean": 0.4125,
+                "sd": 0.482506
               },
               "cumulative_ood_fraction": {
-                "mean": 0.55,
-                "sd": 0.41332
+                "mean": 0.4125,
+                "sd": 0.482506
               }
             },
             {
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 1.022,
-                "sd": 0.324441
+                "mean": 0.582,
+                "sd": 1.232113
               },
               "simple_regret": {
-                "mean": 0.4864,
-                "sd": 0.303221
+                "mean": 0.9084,
+                "sd": 1.148695
               },
               "round_ood_fraction": {
-                "mean": 0.6,
-                "sd": 0.35746
+                "mean": 0.6875,
+                "sd": 0.40931
               },
               "cumulative_ood_fraction": {
-                "mean": 0.575,
-                "sd": 0.294333
+                "mean": 0.55,
+                "sd": 0.388417
               }
             },
             {
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 1.185,
-                "sd": 0.347507
+                "mean": 0.9244,
+                "sd": 0.69868
               },
               "simple_regret": {
-                "mean": 0.3234,
-                "sd": 0.30206
+                "mean": 0.566,
+                "sd": 0.661684
               },
               "round_ood_fraction": {
-                "mean": 0.3375,
-                "sd": 0.412689
+                "mean": 0.5125,
+                "sd": 0.491066
               },
               "cumulative_ood_fraction": {
-                "mean": 0.495833,
-                "sd": 0.299466
+                "mean": 0.5375,
+                "sd": 0.393058
               }
             },
             {
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 1.27,
-                "sd": 0.332466
+                "mean": 1.0439,
+                "sd": 0.587224
               },
               "simple_regret": {
-                "mean": 0.2384,
-                "sd": 0.283351
+                "mean": 0.4465,
+                "sd": 0.58557
               },
               "round_ood_fraction": {
-                "mean": 0.3125,
-                "sd": 0.290175
+                "mean": 0.3375,
+                "sd": 0.471589
               },
               "cumulative_ood_fraction": {
-                "mean": 0.45,
-                "sd": 0.287621
+                "mean": 0.4875,
+                "sd": 0.365979
               }
             },
             {
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 1.27,
-                "sd": 0.332466
+                "mean": 1.2263,
+                "sd": 0.28944
               },
               "simple_regret": {
-                "mean": 0.2384,
-                "sd": 0.283351
+                "mean": 0.2641,
+                "sd": 0.21335
               },
               "round_ood_fraction": {
-                "mean": 0.2875,
-                "sd": 0.333594
+                "mean": 0.475,
+                "sd": 0.459468
               },
               "cumulative_ood_fraction": {
-                "mean": 0.4175,
-                "sd": 0.2853
+                "mean": 0.485,
+                "sd": 0.378264
               }
             },
             {
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 1.27,
-                "sd": 0.332466
+                "mean": 1.2668,
+                "sd": 0.271221
               },
               "simple_regret": {
-                "mean": 0.2384,
-                "sd": 0.283351
+                "mean": 0.2236,
+                "sd": 0.20791
               },
               "round_ood_fraction": {
-                "mean": 0.3375,
-                "sd": 0.412689
+                "mean": 0.175,
+                "sd": 0.258199
               },
               "cumulative_ood_fraction": {
-                "mean": 0.404167,
-                "sd": 0.248102
+                "mean": 0.433333,
+                "sd": 0.336902
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 2,
+            "seeds_worse_than_greedy": 8,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": 0.583433,
+            "p_value": 0.109375,
+            "beats_greedy": false
+          }
         },
         "lightgbm_cqr_tr_ucb": {
           "method": "lightgbm_cqr_tr_ucb",
           "final_best_so_far": {
-            "mean": 1.382,
-            "sd": 0.280864
+            "mean": 1.318,
+            "sd": 0.535201
           },
           "final_simple_regret": {
-            "mean": 0.1264,
-            "sd": 0.264862
+            "mean": 0.1724,
+            "sd": 0.405616
           },
           "final_cumulative_ood_fraction": {
             "mean": 0.0,
             "sd": 0.0
           },
+          "auc_simple_regret": {
+            "mean": 0.679917,
+            "sd": 0.586052
+          },
+          "first_hit_round_censored": {
+            "mean": 4.5,
+            "sd": 2.013841
+          },
+          "n_seeds_reached_pool_optimum": 8,
+          "cumulative_top1pct_hits": {
+            "mean": 3.3,
+            "sd": 1.828782
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 6.2,
+            "sd": 2.485514
+          },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 0.861,
-                "sd": 0.609038
+                "mean": -0.4581,
+                "sd": 1.613438
               },
               "simple_regret": {
-                "mean": 0.6474,
-                "sd": 0.599913
+                "mean": 1.9485,
+                "sd": 1.639963
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1041,12 +1415,12 @@
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 1.0966,
-                "sd": 0.441324
+                "mean": 0.812,
+                "sd": 0.759222
               },
               "simple_regret": {
-                "mean": 0.4118,
-                "sd": 0.408162
+                "mean": 0.6784,
+                "sd": 0.674875
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1061,12 +1435,12 @@
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 1.2874,
-                "sd": 0.365976
+                "mean": 0.901,
+                "sd": 0.788592
               },
               "simple_regret": {
-                "mean": 0.221,
-                "sd": 0.29821
+                "mean": 0.5894,
+                "sd": 0.695122
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1081,12 +1455,12 @@
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 1.3394,
-                "sd": 0.281487
+                "mean": 1.02,
+                "sd": 0.822746
               },
               "simple_regret": {
-                "mean": 0.169,
-                "sd": 0.276285
+                "mean": 0.4704,
+                "sd": 0.717311
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1101,12 +1475,12 @@
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 1.3394,
-                "sd": 0.281487
+                "mean": 1.27,
+                "sd": 0.530597
               },
               "simple_regret": {
-                "mean": 0.169,
-                "sd": 0.276285
+                "mean": 0.2204,
+                "sd": 0.411309
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1121,12 +1495,12 @@
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 1.382,
-                "sd": 0.280864
+                "mean": 1.318,
+                "sd": 0.535201
               },
               "simple_regret": {
-                "mean": 0.1264,
-                "sd": 0.264862
+                "mean": 0.1724,
+                "sd": 0.405616
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1137,7 +1511,15 @@
                 "sd": 0.0
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 1,
+            "seeds_worse_than_greedy": 9,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": 0.567017,
+            "p_value": 0.021484,
+            "beats_greedy": false
+          }
         }
       }
     },
@@ -1149,139 +1531,162 @@
       "encoding": "onehot_morgan",
       "distance_metric": "mahalanobis",
       "split_fractions": [
-        0.15,
-        0.55,
-        0.15,
-        0.15
+        0.04,
+        0.8,
+        0.08,
+        0.08
       ],
       "n_clean": 1728,
       "n_seeds": 10,
       "rounds": 6,
       "batch_size": 8,
-      "lowest_mean_regret_method": "tr_conformal_ucb",
-      "methods_within_1se_of_best_regret": [
-        "tr_conformal_ucb",
-        "tr_conformal_ei",
-        "lightgbm_cqr_tr_ucb",
-        "greedy",
-        "gp_ei",
+      "top1pct_threshold": 90.2712,
+      "top3pct_threshold": 82.4991,
+      "lowest_mean_regret_method": "lightgbm_cqr_ucb",
+      "tied_lowest_mean_regret_methods": [
         "lightgbm_cqr_ucb"
       ],
-      "lowest_regret_trust_region_safe_method": "tr_conformal_ucb",
+      "final_regret_is_tied": false,
+      "methods_within_1se_of_best_regret": [],
+      "lowest_mean_auc_regret_method": "tr_plate_qei",
+      "tied_lowest_mean_auc_regret_methods": [
+        "tr_plate_qei"
+      ],
+      "lowest_regret_trust_region_safe_method": "lightgbm_cqr_tr_ucb",
+      "trust_region_methods_beating_greedy_auc_regret": [
+        "lightgbm_cqr_tr_ucb"
+      ],
       "methods": {
         "random": {
           "method": "random",
           "final_best_so_far": {
             "mean": 90.6,
-            "sd": 5.070255
+            "sd": 3.805441
           },
           "final_simple_regret": {
-            "mean": 9.398,
-            "sd": 5.069869
+            "mean": 9.381,
+            "sd": 3.797974
           },
           "final_cumulative_ood_fraction": {
-            "mean": 0.197917,
-            "sd": 0.054015
+            "mean": 0.227083,
+            "sd": 0.078229
+          },
+          "auc_simple_regret": {
+            "mean": 12.674667,
+            "sd": 2.655552
+          },
+          "first_hit_round_censored": {
+            "mean": 7.0,
+            "sd": 0.0
+          },
+          "n_seeds_reached_pool_optimum": 0,
+          "cumulative_top1pct_hits": {
+            "mean": 0.7,
+            "sd": 0.823273
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 2.5,
+            "sd": 0.849837
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 68.973,
-                "sd": 19.095737
+                "mean": 80.895,
+                "sd": 14.173587
               },
               "simple_regret": {
-                "mean": 31.025,
-                "sd": 19.096465
+                "mean": 19.086,
+                "sd": 14.186034
               },
               "round_ood_fraction": {
-                "mean": 0.225,
-                "sd": 0.129099
+                "mean": 0.2,
+                "sd": 0.120761
               },
               "cumulative_ood_fraction": {
-                "mean": 0.225,
-                "sd": 0.129099
+                "mean": 0.2,
+                "sd": 0.120761
               }
             },
             {
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 75.384,
-                "sd": 18.370224
+                "mean": 85.566,
+                "sd": 4.450424
               },
               "simple_regret": {
-                "mean": 24.614,
-                "sd": 18.370205
+                "mean": 14.415,
+                "sd": 4.467891
               },
               "round_ood_fraction": {
-                "mean": 0.225,
-                "sd": 0.16457
+                "mean": 0.1875,
+                "sd": 0.121478
               },
               "cumulative_ood_fraction": {
-                "mean": 0.225,
-                "sd": 0.114867
+                "mean": 0.19375,
+                "sd": 0.085645
               }
             },
             {
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 83.643,
-                "sd": 11.879762
+                "mean": 87.712,
+                "sd": 4.174105
               },
               "simple_regret": {
-                "mean": 16.355,
-                "sd": 11.878188
+                "mean": 12.269,
+                "sd": 4.181904
               },
               "round_ood_fraction": {
-                "mean": 0.15,
-                "sd": 0.141912
+                "mean": 0.175,
+                "sd": 0.134371
               },
               "cumulative_ood_fraction": {
-                "mean": 0.2,
-                "sd": 0.095823
+                "mean": 0.1875,
+                "sd": 0.074146
               }
             },
             {
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 84.788,
-                "sd": 11.490331
+                "mean": 88.999,
+                "sd": 2.610528
               },
               "simple_regret": {
-                "mean": 15.21,
-                "sd": 11.489857
+                "mean": 10.982,
+                "sd": 2.612601
               },
               "round_ood_fraction": {
-                "mean": 0.1625,
-                "sd": 0.118585
+                "mean": 0.2,
+                "sd": 0.087401
               },
               "cumulative_ood_fraction": {
                 "mean": 0.190625,
-                "sd": 0.074317
+                "sd": 0.063276
               }
             },
             {
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 88.921,
-                "sd": 8.897051
+                "mean": 90.066,
+                "sd": 4.305121
               },
               "simple_regret": {
-                "mean": 11.077,
-                "sd": 8.897251
+                "mean": 9.915,
+                "sd": 4.301145
               },
               "round_ood_fraction": {
-                "mean": 0.225,
-                "sd": 0.174801
+                "mean": 0.2625,
+                "sd": 0.137563
               },
               "cumulative_ood_fraction": {
-                "mean": 0.1975,
-                "sd": 0.05584
+                "mean": 0.205,
+                "sd": 0.065405
               }
             },
             {
@@ -1289,156 +1694,181 @@
               "n_acquired_total": 48,
               "best_so_far": {
                 "mean": 90.6,
-                "sd": 5.070255
+                "sd": 3.805441
               },
               "simple_regret": {
-                "mean": 9.398,
-                "sd": 5.069869
+                "mean": 9.381,
+                "sd": 3.797974
               },
               "round_ood_fraction": {
-                "mean": 0.2,
-                "sd": 0.120761
+                "mean": 0.3375,
+                "sd": 0.204549
               },
               "cumulative_ood_fraction": {
-                "mean": 0.197917,
-                "sd": 0.054015
+                "mean": 0.227083,
+                "sd": 0.078229
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 3,
+            "seeds_worse_than_greedy": 7,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": 3.703333,
+            "p_value": 0.34375,
+            "beats_greedy": false
+          }
         },
         "greedy": {
           "method": "greedy",
           "final_best_so_far": {
-            "mean": 99.998,
-            "sd": 0.006325
+            "mean": 93.94,
+            "sd": 6.380632
           },
           "final_simple_regret": {
-            "mean": 0.0,
-            "sd": 0.0
+            "mean": 6.041,
+            "sd": 6.400306
           },
           "final_cumulative_ood_fraction": {
-            "mean": 0.039583,
-            "sd": 0.031748
+            "mean": 0.022917,
+            "sd": 0.034653
+          },
+          "auc_simple_regret": {
+            "mean": 8.971333,
+            "sd": 8.252838
+          },
+          "first_hit_round_censored": {
+            "mean": 5.1,
+            "sd": 2.514403
+          },
+          "n_seeds_reached_pool_optimum": 4,
+          "cumulative_top1pct_hits": {
+            "mean": 4.3,
+            "sd": 5.056349
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 12.1,
+            "sd": 5.971227
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 97.579,
-                "sd": 4.645886
+                "mean": 81.573,
+                "sd": 21.388026
               },
               "simple_regret": {
-                "mean": 2.419,
-                "sd": 4.646957
+                "mean": 18.408,
+                "sd": 21.404802
               },
               "round_ood_fraction": {
-                "mean": 0.0625,
-                "sd": 0.088388
+                "mean": 0.0375,
+                "sd": 0.084369
               },
               "cumulative_ood_fraction": {
-                "mean": 0.0625,
-                "sd": 0.088388
+                "mean": 0.0375,
+                "sd": 0.084369
               }
             },
             {
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 98.837,
-                "sd": 3.663684
+                "mean": 91.537,
+                "sd": 7.321808
               },
               "simple_regret": {
-                "mean": 1.161,
-                "sd": 3.664382
+                "mean": 8.444,
+                "sd": 7.342074
               },
               "round_ood_fraction": {
-                "mean": 0.0125,
-                "sd": 0.039528
+                "mean": 0.1,
+                "sd": 0.210819
               },
               "cumulative_ood_fraction": {
-                "mean": 0.0375,
-                "sd": 0.052705
+                "mean": 0.06875,
+                "sd": 0.103958
               }
             },
             {
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 99.977,
-                "sd": 0.059264
+                "mean": 91.688,
+                "sd": 7.494664
               },
               "simple_regret": {
-                "mean": 0.021,
-                "sd": 0.059712
+                "mean": 8.293,
+                "sd": 7.517748
               },
               "round_ood_fraction": {
-                "mean": 0.0375,
-                "sd": 0.060381
+                "mean": 0.0,
+                "sd": 0.0
               },
               "cumulative_ood_fraction": {
-                "mean": 0.0375,
-                "sd": 0.045854
+                "mean": 0.045833,
+                "sd": 0.069305
               }
             },
             {
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 99.996,
-                "sd": 0.008433
+                "mean": 93.52,
+                "sd": 6.681957
               },
               "simple_regret": {
-                "mean": 0.002,
-                "sd": 0.006325
+                "mean": 6.461,
+                "sd": 6.70207
               },
               "round_ood_fraction": {
-                "mean": 0.0625,
-                "sd": 0.088388
+                "mean": 0.0,
+                "sd": 0.0
               },
               "cumulative_ood_fraction": {
-                "mean": 0.04375,
-                "sd": 0.033593
+                "mean": 0.034375,
+                "sd": 0.051979
               }
             },
             {
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 99.996,
-                "sd": 0.008433
+                "mean": 93.8,
+                "sd": 6.542886
               },
               "simple_regret": {
-                "mean": 0.002,
-                "sd": 0.006325
+                "mean": 6.181,
+                "sd": 6.562524
               },
               "round_ood_fraction": {
-                "mean": 0.025,
-                "sd": 0.052705
+                "mean": 0.0,
+                "sd": 0.0
               },
               "cumulative_ood_fraction": {
-                "mean": 0.04,
-                "sd": 0.035746
+                "mean": 0.0275,
+                "sd": 0.041583
               }
             },
             {
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 93.94,
+                "sd": 6.380632
               },
               "simple_regret": {
+                "mean": 6.041,
+                "sd": 6.400306
+              },
+              "round_ood_fraction": {
                 "mean": 0.0,
                 "sd": 0.0
               },
-              "round_ood_fraction": {
-                "mean": 0.0375,
-                "sd": 0.060381
-              },
               "cumulative_ood_fraction": {
-                "mean": 0.039583,
-                "sd": 0.031748
+                "mean": 0.022917,
+                "sd": 0.034653
               }
             }
           ]
@@ -1446,165 +1876,207 @@
         "unconstrained_conformal_ucb": {
           "method": "unconstrained_conformal_ucb",
           "final_best_so_far": {
-            "mean": 99.996,
-            "sd": 0.008433
+            "mean": 95.592,
+            "sd": 5.702274
           },
           "final_simple_regret": {
-            "mean": 0.002,
-            "sd": 0.006325
+            "mean": 4.389,
+            "sd": 5.678766
           },
           "final_cumulative_ood_fraction": {
-            "mean": 0.11875,
-            "sd": 0.107605
+            "mean": 0.2375,
+            "sd": 0.26301
+          },
+          "auc_simple_regret": {
+            "mean": 10.588333,
+            "sd": 5.496096
+          },
+          "first_hit_round_censored": {
+            "mean": 6.0,
+            "sd": 1.563472
+          },
+          "n_seeds_reached_pool_optimum": 5,
+          "cumulative_top1pct_hits": {
+            "mean": 4.0,
+            "sd": 3.972125
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 12.5,
+            "sd": 3.719319
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 97.131,
-                "sd": 5.659591
+                "mean": 74.673,
+                "sd": 20.130001
               },
               "simple_regret": {
-                "mean": 2.867,
-                "sd": 5.660646
+                "mean": 25.308,
+                "sd": 20.138067
               },
               "round_ood_fraction": {
-                "mean": 0.225,
-                "sd": 0.248607
+                "mean": 0.6,
+                "sd": 0.516398
               },
               "cumulative_ood_fraction": {
-                "mean": 0.225,
-                "sd": 0.248607
+                "mean": 0.6,
+                "sd": 0.516398
               }
             },
             {
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 98.801,
-                "sd": 3.651859
+                "mean": 87.399,
+                "sd": 5.753296
               },
               "simple_regret": {
-                "mean": 1.197,
-                "sd": 3.652479
+                "mean": 12.582,
+                "sd": 5.742926
               },
               "round_ood_fraction": {
-                "mean": 0.1125,
-                "sd": 0.181142
+                "mean": 0.275,
+                "sd": 0.447989
               },
               "cumulative_ood_fraction": {
-                "mean": 0.16875,
-                "sd": 0.193313
+                "mean": 0.4375,
+                "sd": 0.369168
               }
             },
             {
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 99.96,
-                "sd": 0.079303
+                "mean": 90.923,
+                "sd": 7.703337
               },
               "simple_regret": {
-                "mean": 0.038,
-                "sd": 0.075248
+                "mean": 9.058,
+                "sd": 7.696682
               },
               "round_ood_fraction": {
-                "mean": 0.1375,
-                "sd": 0.137563
+                "mean": 0.2,
+                "sd": 0.421637
               },
               "cumulative_ood_fraction": {
-                "mean": 0.158333,
-                "sd": 0.159329
+                "mean": 0.358333,
+                "sd": 0.324061
               }
             },
             {
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 99.996,
-                "sd": 0.008433
+                "mean": 93.872,
+                "sd": 5.696938
               },
               "simple_regret": {
-                "mean": 0.002,
-                "sd": 0.006325
+                "mean": 6.109,
+                "sd": 5.679805
               },
               "round_ood_fraction": {
-                "mean": 0.05,
-                "sd": 0.087401
+                "mean": 0.2,
+                "sd": 0.421637
               },
               "cumulative_ood_fraction": {
-                "mean": 0.13125,
-                "sd": 0.117667
+                "mean": 0.31875,
+                "sd": 0.326027
               }
             },
             {
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 99.996,
-                "sd": 0.008433
+                "mean": 93.897,
+                "sd": 5.710474
               },
               "simple_regret": {
-                "mean": 0.002,
-                "sd": 0.006325
+                "mean": 6.084,
+                "sd": 5.693289
               },
               "round_ood_fraction": {
-                "mean": 0.175,
-                "sd": 0.222049
+                "mean": 0.1375,
+                "sd": 0.32516
               },
               "cumulative_ood_fraction": {
-                "mean": 0.14,
-                "sd": 0.125388
+                "mean": 0.2825,
+                "sd": 0.309132
               }
             },
             {
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 99.996,
-                "sd": 0.008433
+                "mean": 95.592,
+                "sd": 5.702274
               },
               "simple_regret": {
-                "mean": 0.002,
-                "sd": 0.006325
+                "mean": 4.389,
+                "sd": 5.678766
               },
               "round_ood_fraction": {
                 "mean": 0.0125,
                 "sd": 0.039528
               },
               "cumulative_ood_fraction": {
-                "mean": 0.11875,
-                "sd": 0.107605
+                "mean": 0.2375,
+                "sd": 0.26301
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 5,
+            "seeds_worse_than_greedy": 5,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": 1.617,
+            "p_value": 1.0,
+            "beats_greedy": false
+          }
         },
         "tr_conformal_ucb": {
           "method": "tr_conformal_ucb",
           "final_best_so_far": {
-            "mean": 99.998,
-            "sd": 0.006325
+            "mean": 96.253,
+            "sd": 5.334839
           },
           "final_simple_regret": {
-            "mean": 0.0,
-            "sd": 0.0
+            "mean": 3.728,
+            "sd": 5.33568
           },
           "final_cumulative_ood_fraction": {
             "mean": 0.0,
             "sd": 0.0
+          },
+          "auc_simple_regret": {
+            "mean": 8.791167,
+            "sd": 8.790816
+          },
+          "first_hit_round_censored": {
+            "mean": 5.4,
+            "sd": 2.170509
+          },
+          "n_seeds_reached_pool_optimum": 4,
+          "cumulative_top1pct_hits": {
+            "mean": 5.0,
+            "sd": 4.594683
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 12.2,
+            "sd": 6.779053
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 97.283,
-                "sd": 5.568984
+                "mean": 79.917,
+                "sd": 22.378087
               },
               "simple_regret": {
-                "mean": 2.715,
-                "sd": 5.569996
+                "mean": 20.064,
+                "sd": 22.358379
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1619,12 +2091,12 @@
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 98.837,
-                "sd": 3.663684
+                "mean": 88.615,
+                "sd": 10.307515
               },
               "simple_regret": {
-                "mean": 1.161,
-                "sd": 3.664382
+                "mean": 11.366,
+                "sd": 10.262276
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1639,12 +2111,12 @@
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 99.979,
-                "sd": 0.059712
+                "mean": 92.346,
+                "sd": 6.790255
               },
               "simple_regret": {
-                "mean": 0.019,
-                "sd": 0.060083
+                "mean": 7.635,
+                "sd": 6.766459
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1659,12 +2131,12 @@
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 94.931,
+                "sd": 6.67254
               },
               "simple_regret": {
-                "mean": 0.0,
-                "sd": 0.0
+                "mean": 5.05,
+                "sd": 6.640109
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1679,12 +2151,12 @@
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 95.077,
+                "sd": 6.477529
               },
               "simple_regret": {
-                "mean": 0.0,
-                "sd": 0.0
+                "mean": 4.904,
+                "sd": 6.443638
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1699,12 +2171,12 @@
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 96.253,
+                "sd": 5.334839
               },
               "simple_regret": {
-                "mean": 0.0,
-                "sd": 0.0
+                "mean": 3.728,
+                "sd": 5.33568
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1715,33 +2187,58 @@
                 "sd": 0.0
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 7,
+            "seeds_worse_than_greedy": 3,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": -0.180167,
+            "p_value": 0.34375,
+            "beats_greedy": false
+          }
         },
         "tr_conformal_ei": {
           "method": "tr_conformal_ei",
           "final_best_so_far": {
-            "mean": 99.998,
-            "sd": 0.006325
+            "mean": 97.735,
+            "sd": 4.718188
           },
           "final_simple_regret": {
-            "mean": 0.0,
-            "sd": 0.0
+            "mean": 2.246,
+            "sd": 4.680093
           },
           "final_cumulative_ood_fraction": {
             "mean": 0.0,
             "sd": 0.0
+          },
+          "auc_simple_regret": {
+            "mean": 9.2585,
+            "sd": 8.864649
+          },
+          "first_hit_round_censored": {
+            "mean": 5.2,
+            "sd": 2.043961
+          },
+          "n_seeds_reached_pool_optimum": 5,
+          "cumulative_top1pct_hits": {
+            "mean": 6.4,
+            "sd": 3.949684
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 12.6,
+            "sd": 3.238655
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 96.912,
-                "sd": 5.543552
+                "mean": 69.628,
+                "sd": 29.711206
               },
               "simple_regret": {
-                "mean": 3.086,
-                "sd": 5.544786
+                "mean": 30.353,
+                "sd": 29.700025
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1756,12 +2253,12 @@
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 99.996,
-                "sd": 0.008433
+                "mean": 87.112,
+                "sd": 12.211226
               },
               "simple_regret": {
-                "mean": 0.002,
-                "sd": 0.006325
+                "mean": 12.869,
+                "sd": 12.200405
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1776,12 +2273,12 @@
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 99.996,
-                "sd": 0.008433
+                "mean": 94.923,
+                "sd": 6.567173
               },
               "simple_regret": {
-                "mean": 0.002,
-                "sd": 0.006325
+                "mean": 5.058,
+                "sd": 6.546478
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1796,12 +2293,12 @@
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 99.996,
-                "sd": 0.008433
+                "mean": 97.278,
+                "sd": 4.719004
               },
               "simple_regret": {
-                "mean": 0.002,
-                "sd": 0.006325
+                "mean": 2.703,
+                "sd": 4.679549
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1816,12 +2313,12 @@
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 97.659,
+                "sd": 4.874996
               },
               "simple_regret": {
-                "mean": 0.0,
-                "sd": 0.0
+                "mean": 2.322,
+                "sd": 4.835151
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1836,12 +2333,12 @@
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 97.735,
+                "sd": 4.718188
               },
               "simple_regret": {
-                "mean": 0.0,
-                "sd": 0.0
+                "mean": 2.246,
+                "sd": 4.680093
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -1852,307 +2349,544 @@
                 "sd": 0.0
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 5,
+            "seeds_worse_than_greedy": 5,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": 0.287167,
+            "p_value": 1.0,
+            "beats_greedy": false
+          }
         },
-        "gp_ei": {
-          "method": "gp_ei",
+        "tr_plate_qei": {
+          "method": "tr_plate_qei",
           "final_best_so_far": {
-            "mean": 99.998,
-            "sd": 0.006325
+            "mean": 98.851,
+            "sd": 3.50083
           },
           "final_simple_regret": {
+            "mean": 1.13,
+            "sd": 3.507123
+          },
+          "final_cumulative_ood_fraction": {
             "mean": 0.0,
             "sd": 0.0
           },
-          "final_cumulative_ood_fraction": {
-            "mean": 0.129167,
-            "sd": 0.104767
+          "auc_simple_regret": {
+            "mean": 1.224,
+            "sd": 3.587695
+          },
+          "first_hit_round_censored": {
+            "mean": 3.5,
+            "sd": 2.12132
+          },
+          "n_seeds_reached_pool_optimum": 8,
+          "cumulative_top1pct_hits": {
+            "mean": 9.7,
+            "sd": 3.831159
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 20.4,
+            "sd": 4.141927
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 99.764,
-                "sd": 0.29908
+                "mean": 98.538,
+                "sd": 3.594687
               },
               "simple_regret": {
-                "mean": 0.234,
-                "sd": 0.299488
+                "mean": 1.443,
+                "sd": 3.60265
               },
               "round_ood_fraction": {
-                "mean": 0.1875,
-                "sd": 0.188654
+                "mean": 0.0,
+                "sd": 0.0
               },
               "cumulative_ood_fraction": {
-                "mean": 0.1875,
-                "sd": 0.188654
+                "mean": 0.0,
+                "sd": 0.0
               }
             },
             {
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 99.857,
-                "sd": 0.238935
+                "mean": 98.7,
+                "sd": 3.623166
               },
               "simple_regret": {
-                "mean": 0.141,
-                "sd": 0.24016
+                "mean": 1.281,
+                "sd": 3.630125
               },
               "round_ood_fraction": {
-                "mean": 0.175,
-                "sd": 0.237171
+                "mean": 0.0,
+                "sd": 0.0
               },
               "cumulative_ood_fraction": {
-                "mean": 0.18125,
-                "sd": 0.154364
+                "mean": 0.0,
+                "sd": 0.0
               }
             },
             {
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 99.878,
-                "sd": 0.243347
+                "mean": 98.799,
+                "sd": 3.651135
               },
               "simple_regret": {
-                "mean": 0.12,
-                "sd": 0.244359
+                "mean": 1.182,
+                "sd": 3.65747
               },
               "round_ood_fraction": {
-                "mean": 0.1375,
-                "sd": 0.190485
+                "mean": 0.0,
+                "sd": 0.0
               },
               "cumulative_ood_fraction": {
-                "mean": 0.166667,
-                "sd": 0.149588
+                "mean": 0.0,
+                "sd": 0.0
               }
             },
             {
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 99.996,
-                "sd": 0.008433
+                "mean": 98.803,
+                "sd": 3.652582
               },
               "simple_regret": {
-                "mean": 0.002,
-                "sd": 0.006325
+                "mean": 1.178,
+                "sd": 3.658891
               },
               "round_ood_fraction": {
-                "mean": 0.1875,
-                "sd": 0.222439
+                "mean": 0.0,
+                "sd": 0.0
               },
               "cumulative_ood_fraction": {
-                "mean": 0.171875,
-                "sd": 0.148232
+                "mean": 0.0,
+                "sd": 0.0
               }
             },
             {
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 98.851,
+                "sd": 3.50083
               },
               "simple_regret": {
+                "mean": 1.13,
+                "sd": 3.507123
+              },
+              "round_ood_fraction": {
                 "mean": 0.0,
                 "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              }
+            },
+            {
+              "round": 6,
+              "n_acquired_total": 48,
+              "best_so_far": {
+                "mean": 98.851,
+                "sd": 3.50083
+              },
+              "simple_regret": {
+                "mean": 1.13,
+                "sd": 3.507123
+              },
+              "round_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              }
+            }
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 9,
+            "seeds_worse_than_greedy": 1,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": -7.747333,
+            "p_value": 0.021484,
+            "beats_greedy": true
+          }
+        },
+        "gp_ei": {
+          "method": "gp_ei",
+          "final_best_so_far": {
+            "mean": 98.868,
+            "sd": 3.506413
+          },
+          "final_simple_regret": {
+            "mean": 1.113,
+            "sd": 3.512593
+          },
+          "final_cumulative_ood_fraction": {
+            "mean": 0.054167,
+            "sd": 0.059089
+          },
+          "auc_simple_regret": {
+            "mean": 1.303167,
+            "sd": 4.048515
+          },
+          "first_hit_round_censored": {
+            "mean": 2.7,
+            "sd": 2.406011
+          },
+          "n_seeds_reached_pool_optimum": 8,
+          "cumulative_top1pct_hits": {
+            "mean": 10.5,
+            "sd": 4.089281
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 21.7,
+            "sd": 4.191261
+          },
+          "rounds": [
+            {
+              "round": 1,
+              "n_acquired_total": 8,
+              "best_so_far": {
+                "mean": 97.782,
+                "sd": 6.740504
+              },
+              "simple_regret": {
+                "mean": 2.199,
+                "sd": 6.74712
+              },
+              "round_ood_fraction": {
+                "mean": 0.0125,
+                "sd": 0.039528
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0125,
+                "sd": 0.039528
+              }
+            },
+            {
+              "round": 2,
+              "n_acquired_total": 16,
+              "best_so_far": {
+                "mean": 98.83,
+                "sd": 3.493674
+              },
+              "simple_regret": {
+                "mean": 1.151,
+                "sd": 3.500106
               },
               "round_ood_fraction": {
                 "mean": 0.0375,
                 "sd": 0.084369
               },
               "cumulative_ood_fraction": {
-                "mean": 0.145,
-                "sd": 0.132183
+                "mean": 0.025,
+                "sd": 0.060381
               }
             },
             {
-              "round": 6,
-              "n_acquired_total": 48,
+              "round": 3,
+              "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 98.851,
+                "sd": 3.50083
               },
               "simple_regret": {
-                "mean": 0.0,
-                "sd": 0.0
+                "mean": 1.13,
+                "sd": 3.507123
+              },
+              "round_ood_fraction": {
+                "mean": 0.075,
+                "sd": 0.197203
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.041667,
+                "sd": 0.07082
+              }
+            },
+            {
+              "round": 4,
+              "n_acquired_total": 32,
+              "best_so_far": {
+                "mean": 98.868,
+                "sd": 3.506413
+              },
+              "simple_regret": {
+                "mean": 1.113,
+                "sd": 3.512593
+              },
+              "round_ood_fraction": {
+                "mean": 0.075,
+                "sd": 0.120761
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.05,
+                "sd": 0.066209
+              }
+            },
+            {
+              "round": 5,
+              "n_acquired_total": 40,
+              "best_so_far": {
+                "mean": 98.868,
+                "sd": 3.506413
+              },
+              "simple_regret": {
+                "mean": 1.113,
+                "sd": 3.512593
               },
               "round_ood_fraction": {
                 "mean": 0.05,
                 "sd": 0.120761
               },
               "cumulative_ood_fraction": {
-                "mean": 0.129167,
-                "sd": 0.104767
+                "mean": 0.05,
+                "sd": 0.072648
+              }
+            },
+            {
+              "round": 6,
+              "n_acquired_total": 48,
+              "best_so_far": {
+                "mean": 98.868,
+                "sd": 3.506413
+              },
+              "simple_regret": {
+                "mean": 1.113,
+                "sd": 3.512593
+              },
+              "round_ood_fraction": {
+                "mean": 0.075,
+                "sd": 0.168737
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.054167,
+                "sd": 0.059089
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 9,
+            "seeds_worse_than_greedy": 0,
+            "seeds_tied": 1,
+            "mean_auc_regret_difference": -7.668167,
+            "p_value": 0.003906,
+            "beats_greedy": true
+          }
         },
         "lightgbm_cqr_ucb": {
           "method": "lightgbm_cqr_ucb",
           "final_best_so_far": {
-            "mean": 99.998,
-            "sd": 0.006325
+            "mean": 99.962,
+            "sd": 0.080111
           },
           "final_simple_regret": {
-            "mean": 0.0,
-            "sd": 0.0
+            "mean": 0.019,
+            "sd": 0.060083
           },
           "final_cumulative_ood_fraction": {
-            "mean": 0.345833,
-            "sd": 0.1285
+            "mean": 0.389583,
+            "sd": 0.206017
+          },
+          "auc_simple_regret": {
+            "mean": 4.752667,
+            "sd": 8.781913
+          },
+          "first_hit_round_censored": {
+            "mean": 3.6,
+            "sd": 1.646545
+          },
+          "n_seeds_reached_pool_optimum": 9,
+          "cumulative_top1pct_hits": {
+            "mean": 9.1,
+            "sd": 2.884826
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 16.4,
+            "sd": 4.742245
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 97.76,
-                "sd": 5.960021
+                "mean": 81.758,
+                "sd": 30.539802
               },
               "simple_regret": {
-                "mean": 2.238,
-                "sd": 5.960788
+                "mean": 18.223,
+                "sd": 30.541839
               },
               "round_ood_fraction": {
-                "mean": 0.3875,
-                "sd": 0.303052
+                "mean": 0.425,
+                "sd": 0.497214
               },
               "cumulative_ood_fraction": {
-                "mean": 0.3875,
-                "sd": 0.303052
+                "mean": 0.425,
+                "sd": 0.497214
               }
             },
             {
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 98.517,
-                "sd": 4.355727
+                "mean": 95.265,
+                "sd": 11.770752
               },
               "simple_regret": {
-                "mean": 1.481,
-                "sd": 4.356391
+                "mean": 4.716,
+                "sd": 11.779054
               },
               "round_ood_fraction": {
-                "mean": 0.2125,
-                "sd": 0.317597
+                "mean": 0.7125,
+                "sd": 0.416875
               },
               "cumulative_ood_fraction": {
-                "mean": 0.3,
-                "sd": 0.280748
+                "mean": 0.56875,
+                "sd": 0.390257
               }
             },
             {
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 99.979,
-                "sd": 0.059712
+                "mean": 95.381,
+                "sd": 11.818655
               },
               "simple_regret": {
-                "mean": 0.019,
-                "sd": 0.053427
+                "mean": 4.6,
+                "sd": 11.826716
               },
               "round_ood_fraction": {
-                "mean": 0.325,
-                "sd": 0.229734
+                "mean": 0.45,
+                "sd": 0.486627
               },
               "cumulative_ood_fraction": {
-                "mean": 0.308333,
-                "sd": 0.203367
+                "mean": 0.529167,
+                "sd": 0.329287
               }
             },
             {
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 99.174,
+                "sd": 1.665648
               },
               "simple_regret": {
-                "mean": 0.0,
-                "sd": 0.0
+                "mean": 0.807,
+                "sd": 1.674767
               },
               "round_ood_fraction": {
-                "mean": 0.3125,
-                "sd": 0.313194
+                "mean": 0.35,
+                "sd": 0.463231
               },
               "cumulative_ood_fraction": {
-                "mean": 0.309375,
-                "sd": 0.146168
+                "mean": 0.484375,
+                "sd": 0.293983
               }
             },
             {
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 99.83,
+                "sd": 0.474599
               },
               "simple_regret": {
-                "mean": 0.0,
-                "sd": 0.0
+                "mean": 0.151,
+                "sd": 0.477504
               },
               "round_ood_fraction": {
-                "mean": 0.4375,
-                "sd": 0.359639
+                "mean": 0.2125,
+                "sd": 0.39109
               },
               "cumulative_ood_fraction": {
-                "mean": 0.335,
-                "sd": 0.149629
+                "mean": 0.43,
+                "sd": 0.25133
               }
             },
             {
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 99.962,
+                "sd": 0.080111
               },
               "simple_regret": {
-                "mean": 0.0,
-                "sd": 0.0
+                "mean": 0.019,
+                "sd": 0.060083
               },
               "round_ood_fraction": {
-                "mean": 0.4,
-                "sd": 0.394405
+                "mean": 0.1875,
+                "sd": 0.318689
               },
               "cumulative_ood_fraction": {
-                "mean": 0.345833,
-                "sd": 0.1285
+                "mean": 0.389583,
+                "sd": 0.206017
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 6,
+            "seeds_worse_than_greedy": 4,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": -4.218667,
+            "p_value": 0.753906,
+            "beats_greedy": false
+          }
         },
         "lightgbm_cqr_tr_ucb": {
           "method": "lightgbm_cqr_tr_ucb",
           "final_best_so_far": {
-            "mean": 99.998,
-            "sd": 0.006325
+            "mean": 98.87,
+            "sd": 3.507123
           },
           "final_simple_regret": {
-            "mean": 0.0,
-            "sd": 0.0
+            "mean": 1.111,
+            "sd": 3.51329
           },
           "final_cumulative_ood_fraction": {
             "mean": 0.0,
             "sd": 0.0
+          },
+          "auc_simple_regret": {
+            "mean": 2.338667,
+            "sd": 4.430712
+          },
+          "first_hit_round_censored": {
+            "mean": 3.5,
+            "sd": 1.433721
+          },
+          "n_seeds_reached_pool_optimum": 9,
+          "cumulative_top1pct_hits": {
+            "mean": 10.5,
+            "sd": 4.143268
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 19.1,
+            "sd": 3.95671
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 99.958,
-                "sd": 0.078429
+                "mean": 93.999,
+                "sd": 8.831536
               },
               "simple_regret": {
-                "mean": 0.04,
-                "sd": 0.074386
+                "mean": 5.982,
+                "sd": 8.842469
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2167,12 +2901,12 @@
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 99.979,
-                "sd": 0.059712
+                "mean": 96.702,
+                "sd": 5.595158
               },
               "simple_regret": {
-                "mean": 0.019,
-                "sd": 0.053427
+                "mean": 3.279,
+                "sd": 5.604973
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2187,12 +2921,12 @@
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 98.639,
+                "sd": 3.628619
               },
               "simple_regret": {
-                "mean": 0.0,
-                "sd": 0.0
+                "mean": 1.342,
+                "sd": 3.635922
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2207,12 +2941,12 @@
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 98.822,
+                "sd": 3.658891
               },
               "simple_regret": {
-                "mean": 0.0,
-                "sd": 0.0
+                "mean": 1.159,
+                "sd": 3.66508
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2227,12 +2961,12 @@
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 98.822,
+                "sd": 3.658891
               },
               "simple_regret": {
-                "mean": 0.0,
-                "sd": 0.0
+                "mean": 1.159,
+                "sd": 3.66508
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2247,12 +2981,12 @@
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 99.998,
-                "sd": 0.006325
+                "mean": 98.87,
+                "sd": 3.507123
               },
               "simple_regret": {
-                "mean": 0.0,
-                "sd": 0.0
+                "mean": 1.111,
+                "sd": 3.51329
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2263,7 +2997,15 @@
                 "sd": 0.0
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 9,
+            "seeds_worse_than_greedy": 1,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": -6.632667,
+            "p_value": 0.021484,
+            "beats_greedy": true
+          }
         }
       }
     },
@@ -2275,292 +3017,342 @@
       "encoding": "onehot_morgan",
       "distance_metric": "mahalanobis",
       "split_fractions": [
-        0.1,
-        0.6,
-        0.15,
-        0.15
+        0.03,
+        0.81,
+        0.08,
+        0.08
       ],
       "n_clean": 4312,
       "n_seeds": 10,
       "rounds": 6,
       "batch_size": 8,
-      "lowest_mean_regret_method": "lightgbm_cqr_tr_ucb",
-      "methods_within_1se_of_best_regret": [
-        "lightgbm_cqr_tr_ucb",
-        "lightgbm_cqr_ucb"
+      "top1pct_threshold": 93.101,
+      "top3pct_threshold": 86.6964,
+      "lowest_mean_regret_method": "tr_plate_qei",
+      "tied_lowest_mean_regret_methods": [
+        "tr_plate_qei"
       ],
-      "lowest_regret_trust_region_safe_method": "lightgbm_cqr_tr_ucb",
+      "final_regret_is_tied": false,
+      "methods_within_1se_of_best_regret": [],
+      "lowest_mean_auc_regret_method": "tr_conformal_ucb",
+      "tied_lowest_mean_auc_regret_methods": [
+        "tr_conformal_ucb"
+      ],
+      "lowest_regret_trust_region_safe_method": "tr_plate_qei",
+      "trust_region_methods_beating_greedy_auc_regret": [],
       "methods": {
         "random": {
           "method": "random",
           "final_best_so_far": {
-            "mean": 91.085322,
-            "sd": 3.521833
+            "mean": 90.135951,
+            "sd": 7.484739
           },
           "final_simple_regret": {
-            "mean": 8.818116,
-            "sd": 3.6187
+            "mean": 9.825951,
+            "sd": 7.431885
           },
           "final_cumulative_ood_fraction": {
-            "mean": 0.20625,
-            "sd": 0.060101
+            "mean": 0.2375,
+            "sd": 0.050269
+          },
+          "auc_simple_regret": {
+            "mean": 14.555758,
+            "sd": 7.838421
+          },
+          "first_hit_round_censored": {
+            "mean": 6.7,
+            "sd": 0.948683
+          },
+          "n_seeds_reached_pool_optimum": 1,
+          "cumulative_top1pct_hits": {
+            "mean": 0.5,
+            "sd": 0.707107
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 1.3,
+            "sd": 1.251666
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 77.079413,
-                "sd": 13.774884
+                "mean": 73.134548,
+                "sd": 16.084133
               },
               "simple_regret": {
-                "mean": 22.824024,
-                "sd": 13.790656
-              },
-              "round_ood_fraction": {
-                "mean": 0.2,
-                "sd": 0.17873
-              },
-              "cumulative_ood_fraction": {
-                "mean": 0.2,
-                "sd": 0.17873
-              }
-            },
-            {
-              "round": 2,
-              "n_acquired_total": 16,
-              "best_so_far": {
-                "mean": 84.955717,
-                "sd": 8.674762
-              },
-              "simple_regret": {
-                "mean": 14.94772,
-                "sd": 8.60211
-              },
-              "round_ood_fraction": {
-                "mean": 0.225,
-                "sd": 0.129099
-              },
-              "cumulative_ood_fraction": {
-                "mean": 0.2125,
-                "sd": 0.094097
-              }
-            },
-            {
-              "round": 3,
-              "n_acquired_total": 24,
-              "best_so_far": {
-                "mean": 86.247537,
-                "sd": 7.626654
-              },
-              "simple_regret": {
-                "mean": 13.6559,
-                "sd": 7.525522
-              },
-              "round_ood_fraction": {
-                "mean": 0.2125,
-                "sd": 0.195878
-              },
-              "cumulative_ood_fraction": {
-                "mean": 0.2125,
-                "sd": 0.106592
-              }
-            },
-            {
-              "round": 4,
-              "n_acquired_total": 32,
-              "best_so_far": {
-                "mean": 89.083388,
-                "sd": 5.30203
-              },
-              "simple_regret": {
-                "mean": 10.82005,
-                "sd": 5.096144
-              },
-              "round_ood_fraction": {
-                "mean": 0.1875,
-                "sd": 0.121478
-              },
-              "cumulative_ood_fraction": {
-                "mean": 0.20625,
-                "sd": 0.080956
-              }
-            },
-            {
-              "round": 5,
-              "n_acquired_total": 40,
-              "best_so_far": {
-                "mean": 90.78716,
-                "sd": 3.534464
-              },
-              "simple_regret": {
-                "mean": 9.116278,
-                "sd": 3.573698
-              },
-              "round_ood_fraction": {
-                "mean": 0.175,
-                "sd": 0.120761
-              },
-              "cumulative_ood_fraction": {
-                "mean": 0.2,
-                "sd": 0.084984
-              }
-            },
-            {
-              "round": 6,
-              "n_acquired_total": 48,
-              "best_so_far": {
-                "mean": 91.085322,
-                "sd": 3.521833
-              },
-              "simple_regret": {
-                "mean": 8.818116,
-                "sd": 3.6187
+                "mean": 26.827354,
+                "sd": 16.021341
               },
               "round_ood_fraction": {
                 "mean": 0.2375,
                 "sd": 0.137563
               },
               "cumulative_ood_fraction": {
-                "mean": 0.20625,
-                "sd": 0.060101
-              }
-            }
-          ]
-        },
-        "greedy": {
-          "method": "greedy",
-          "final_best_so_far": {
-            "mean": 99.695135,
-            "sd": 0.285358
-          },
-          "final_simple_regret": {
-            "mean": 0.208302,
-            "sd": 0.181379
-          },
-          "final_cumulative_ood_fraction": {
-            "mean": 0.06875,
-            "sd": 0.048163
-          },
-          "rounds": [
-            {
-              "round": 1,
-              "n_acquired_total": 8,
-              "best_so_far": {
-                "mean": 98.302802,
-                "sd": 1.866545
-              },
-              "simple_regret": {
-                "mean": 1.600635,
-                "sd": 1.884211
-              },
-              "round_ood_fraction": {
-                "mean": 0.1125,
-                "sd": 0.109449
-              },
-              "cumulative_ood_fraction": {
-                "mean": 0.1125,
-                "sd": 0.109449
+                "mean": 0.2375,
+                "sd": 0.137563
               }
             },
             {
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 99.464978,
-                "sd": 0.401173
+                "mean": 84.694635,
+                "sd": 11.41601
               },
               "simple_regret": {
-                "mean": 0.438459,
-                "sd": 0.402234
+                "mean": 15.267267,
+                "sd": 11.324616
               },
               "round_ood_fraction": {
-                "mean": 0.125,
-                "sd": 0.117851
+                "mean": 0.2375,
+                "sd": 0.181142
               },
               "cumulative_ood_fraction": {
-                "mean": 0.11875,
-                "sd": 0.074826
+                "mean": 0.2375,
+                "sd": 0.101208
               }
             },
             {
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 99.625701,
-                "sd": 0.236791
+                "mean": 87.043111,
+                "sd": 7.505717
               },
               "simple_regret": {
-                "mean": 0.277736,
-                "sd": 0.149791
+                "mean": 12.918791,
+                "sd": 7.470554
               },
               "round_ood_fraction": {
-                "mean": 0.05,
-                "sd": 0.120761
+                "mean": 0.2375,
+                "sd": 0.109449
               },
               "cumulative_ood_fraction": {
-                "mean": 0.095833,
-                "sd": 0.062268
+                "mean": 0.2375,
+                "sd": 0.073624
               }
             },
             {
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 99.657047,
-                "sd": 0.264826
+                "mean": 88.714308,
+                "sd": 8.386466
               },
               "simple_regret": {
-                "mean": 0.24639,
-                "sd": 0.172553
+                "mean": 11.247594,
+                "sd": 8.346541
               },
               "round_ood_fraction": {
-                "mean": 0.0125,
-                "sd": 0.039528
+                "mean": 0.225,
+                "sd": 0.153659
               },
               "cumulative_ood_fraction": {
-                "mean": 0.075,
-                "sd": 0.051455
+                "mean": 0.234375,
+                "sd": 0.078298
               }
             },
             {
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 99.657047,
-                "sd": 0.264826
+                "mean": 88.714308,
+                "sd": 8.386466
               },
               "simple_regret": {
-                "mean": 0.24639,
-                "sd": 0.172553
+                "mean": 11.247594,
+                "sd": 8.346541
               },
               "round_ood_fraction": {
-                "mean": 0.0625,
-                "sd": 0.088388
+                "mean": 0.2375,
+                "sd": 0.109449
               },
               "cumulative_ood_fraction": {
-                "mean": 0.0725,
-                "sd": 0.054582
+                "mean": 0.235,
+                "sd": 0.072839
               }
             },
             {
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 99.695135,
-                "sd": 0.285358
+                "mean": 90.135951,
+                "sd": 7.484739
               },
               "simple_regret": {
-                "mean": 0.208302,
-                "sd": 0.181379
+                "mean": 9.825951,
+                "sd": 7.431885
+              },
+              "round_ood_fraction": {
+                "mean": 0.25,
+                "sd": 0.083333
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.2375,
+                "sd": 0.050269
+              }
+            }
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 0,
+            "seeds_worse_than_greedy": 10,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": 13.075376,
+            "p_value": 0.001953,
+            "beats_greedy": false
+          }
+        },
+        "greedy": {
+          "method": "greedy",
+          "final_best_so_far": {
+            "mean": 99.108712,
+            "sd": 0.753397
+          },
+          "final_simple_regret": {
+            "mean": 0.85319,
+            "sd": 0.790768
+          },
+          "final_cumulative_ood_fraction": {
+            "mean": 0.05,
+            "sd": 0.031366
+          },
+          "auc_simple_regret": {
+            "mean": 1.480382,
+            "sd": 0.837721
+          },
+          "first_hit_round_censored": {
+            "mean": 6.3,
+            "sd": 1.567021
+          },
+          "n_seeds_reached_pool_optimum": 3,
+          "cumulative_top1pct_hits": {
+            "mean": 10.3,
+            "sd": 3.743142
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 24.2,
+            "sd": 6.390966
+          },
+          "rounds": [
+            {
+              "round": 1,
+              "n_acquired_total": 8,
+              "best_so_far": {
+                "mean": 97.002571,
+                "sd": 2.33526
+              },
+              "simple_regret": {
+                "mean": 2.959331,
+                "sd": 2.286127
+              },
+              "round_ood_fraction": {
+                "mean": 0.125,
+                "sd": 0.144338
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.125,
+                "sd": 0.144338
+              }
+            },
+            {
+              "round": 2,
+              "n_acquired_total": 16,
+              "best_so_far": {
+                "mean": 98.126538,
+                "sd": 1.796648
+              },
+              "simple_regret": {
+                "mean": 1.835364,
+                "sd": 1.835425
+              },
+              "round_ood_fraction": {
+                "mean": 0.025,
+                "sd": 0.079057
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.075,
+                "sd": 0.070956
+              }
+            },
+            {
+              "round": 3,
+              "n_acquired_total": 24,
+              "best_so_far": {
+                "mean": 98.771206,
+                "sd": 0.824143
+              },
+              "simple_regret": {
+                "mean": 1.190695,
+                "sd": 0.87492
               },
               "round_ood_fraction": {
                 "mean": 0.05,
-                "sd": 0.120761
+                "sd": 0.105409
               },
               "cumulative_ood_fraction": {
-                "mean": 0.06875,
-                "sd": 0.048163
+                "mean": 0.066667,
+                "sd": 0.068606
+              }
+            },
+            {
+              "round": 4,
+              "n_acquired_total": 32,
+              "best_so_far": {
+                "mean": 98.899277,
+                "sd": 0.707771
+              },
+              "simple_regret": {
+                "mean": 1.062625,
+                "sd": 0.759193
+              },
+              "round_ood_fraction": {
+                "mean": 0.025,
+                "sd": 0.052705
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.05625,
+                "sd": 0.050604
+              }
+            },
+            {
+              "round": 5,
+              "n_acquired_total": 40,
+              "best_so_far": {
+                "mean": 98.980813,
+                "sd": 0.640791
+              },
+              "simple_regret": {
+                "mean": 0.981089,
+                "sd": 0.692203
+              },
+              "round_ood_fraction": {
+                "mean": 0.0625,
+                "sd": 0.121478
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0575,
+                "sd": 0.039176
+              }
+            },
+            {
+              "round": 6,
+              "n_acquired_total": 48,
+              "best_so_far": {
+                "mean": 99.108712,
+                "sd": 0.753397
+              },
+              "simple_regret": {
+                "mean": 0.85319,
+                "sd": 0.790768
+              },
+              "round_ood_fraction": {
+                "mean": 0.0125,
+                "sd": 0.039528
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.05,
+                "sd": 0.031366
               }
             }
           ]
@@ -2568,165 +3360,207 @@
         "unconstrained_conformal_ucb": {
           "method": "unconstrained_conformal_ucb",
           "final_best_so_far": {
-            "mean": 99.726481,
-            "sd": 0.30109
+            "mean": 99.429117,
+            "sd": 0.572724
           },
           "final_simple_regret": {
-            "mean": 0.176956,
-            "sd": 0.188146
+            "mean": 0.532785,
+            "sd": 0.598833
           },
           "final_cumulative_ood_fraction": {
-            "mean": 0.125,
-            "sd": 0.099187
+            "mean": 0.183333,
+            "sd": 0.129099
+          },
+          "auc_simple_regret": {
+            "mean": 1.548133,
+            "sd": 1.101452
+          },
+          "first_hit_round_censored": {
+            "mean": 6.3,
+            "sd": 1.159502
+          },
+          "n_seeds_reached_pool_optimum": 3,
+          "cumulative_top1pct_hits": {
+            "mean": 12.4,
+            "sd": 2.716207
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 26.7,
+            "sd": 3.88873
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 99.024135,
-                "sd": 0.760456
+                "mean": 96.169053,
+                "sd": 4.67764
               },
               "simple_regret": {
-                "mean": 0.879302,
-                "sd": 0.699846
+                "mean": 3.792849,
+                "sd": 4.697318
               },
               "round_ood_fraction": {
-                "mean": 0.3625,
-                "sd": 0.345858
+                "mean": 0.5125,
+                "sd": 0.410157
               },
               "cumulative_ood_fraction": {
-                "mean": 0.3625,
-                "sd": 0.345858
+                "mean": 0.5125,
+                "sd": 0.410157
               }
             },
             {
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 99.580057,
-                "sd": 0.368645
+                "mean": 97.655118,
+                "sd": 1.90749
               },
               "simple_regret": {
-                "mean": 0.323381,
-                "sd": 0.334753
+                "mean": 2.306784,
+                "sd": 1.922813
               },
               "round_ood_fraction": {
-                "mean": 0.2,
-                "sd": 0.264837
+                "mean": 0.225,
+                "sd": 0.310689
               },
               "cumulative_ood_fraction": {
-                "mean": 0.28125,
-                "sd": 0.258954
+                "mean": 0.36875,
+                "sd": 0.281751
               }
             },
             {
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 99.580057,
-                "sd": 0.368645
+                "mean": 98.517514,
+                "sd": 0.828018
               },
               "simple_regret": {
-                "mean": 0.323381,
-                "sd": 0.334753
+                "mean": 1.444388,
+                "sd": 0.819336
               },
               "round_ood_fraction": {
-                "mean": 0.075,
-                "sd": 0.134371
+                "mean": 0.1,
+                "sd": 0.129099
               },
               "cumulative_ood_fraction": {
-                "mean": 0.2125,
-                "sd": 0.182627
+                "mean": 0.279167,
+                "sd": 0.1925
               }
             },
             {
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 99.657047,
-                "sd": 0.264826
+                "mean": 99.282693,
+                "sd": 0.525831
               },
               "simple_regret": {
-                "mean": 0.24639,
-                "sd": 0.172553
+                "mean": 0.679209,
+                "sd": 0.565225
               },
               "round_ood_fraction": {
-                "mean": 0.0625,
-                "sd": 0.088388
+                "mean": 0.125,
+                "sd": 0.235702
               },
               "cumulative_ood_fraction": {
-                "mean": 0.175,
-                "sd": 0.140683
+                "mean": 0.240625,
+                "sd": 0.178639
               }
             },
             {
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 99.695135,
-                "sd": 0.285358
+                "mean": 99.429117,
+                "sd": 0.572724
               },
               "simple_regret": {
-                "mean": 0.208302,
-                "sd": 0.181379
+                "mean": 0.532785,
+                "sd": 0.598833
               },
               "round_ood_fraction": {
-                "mean": 0.025,
-                "sd": 0.052705
+                "mean": 0.1,
+                "sd": 0.174801
               },
               "cumulative_ood_fraction": {
-                "mean": 0.145,
-                "sd": 0.11535
+                "mean": 0.2125,
+                "sd": 0.160835
               }
             },
             {
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 99.726481,
-                "sd": 0.30109
+                "mean": 99.429117,
+                "sd": 0.572724
               },
               "simple_regret": {
-                "mean": 0.176956,
-                "sd": 0.188146
+                "mean": 0.532785,
+                "sd": 0.598833
               },
               "round_ood_fraction": {
-                "mean": 0.025,
-                "sd": 0.052705
+                "mean": 0.0375,
+                "sd": 0.084369
               },
               "cumulative_ood_fraction": {
-                "mean": 0.125,
-                "sd": 0.099187
+                "mean": 0.183333,
+                "sd": 0.129099
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 5,
+            "seeds_worse_than_greedy": 4,
+            "seeds_tied": 1,
+            "mean_auc_regret_difference": 0.067751,
+            "p_value": 1.0,
+            "beats_greedy": false
+          }
         },
         "tr_conformal_ucb": {
           "method": "tr_conformal_ucb",
           "final_best_so_far": {
-            "mean": 99.726481,
-            "sd": 0.30109
+            "mean": 99.512849,
+            "sd": 0.53872
           },
           "final_simple_regret": {
-            "mean": 0.176956,
-            "sd": 0.188146
+            "mean": 0.449052,
+            "sd": 0.560107
           },
           "final_cumulative_ood_fraction": {
             "mean": 0.0,
             "sd": 0.0
+          },
+          "auc_simple_regret": {
+            "mean": 1.043921,
+            "sd": 0.456245
+          },
+          "first_hit_round_censored": {
+            "mean": 6.4,
+            "sd": 1.074968
+          },
+          "n_seeds_reached_pool_optimum": 3,
+          "cumulative_top1pct_hits": {
+            "mean": 11.3,
+            "sd": 3.497618
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 24.9,
+            "sd": 7.171704
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 98.43221,
-                "sd": 1.935453
+                "mean": 97.24059,
+                "sd": 1.833473
               },
               "simple_regret": {
-                "mean": 1.471227,
-                "sd": 1.945372
+                "mean": 2.721312,
+                "sd": 1.802827
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2741,12 +3575,12 @@
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 98.974509,
-                "sd": 1.371639
+                "mean": 98.833226,
+                "sd": 0.690736
               },
               "simple_regret": {
-                "mean": 0.928928,
-                "sd": 1.409781
+                "mean": 1.128676,
+                "sd": 0.651125
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2761,12 +3595,12 @@
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 99.541968,
-                "sd": 0.338914
+                "mean": 99.073288,
+                "sd": 0.582866
               },
               "simple_regret": {
-                "mean": 0.361469,
-                "sd": 0.314953
+                "mean": 0.888613,
+                "sd": 0.592414
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2781,12 +3615,12 @@
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 99.580057,
-                "sd": 0.368645
+                "mean": 99.366425,
+                "sd": 0.515703
               },
               "simple_regret": {
-                "mean": 0.323381,
-                "sd": 0.334753
+                "mean": 0.595476,
+                "sd": 0.549403
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2801,12 +3635,12 @@
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 99.726481,
-                "sd": 0.30109
+                "mean": 99.481504,
+                "sd": 0.51586
               },
               "simple_regret": {
-                "mean": 0.176956,
-                "sd": 0.188146
+                "mean": 0.480398,
+                "sd": 0.540616
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2821,12 +3655,12 @@
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 99.726481,
-                "sd": 0.30109
+                "mean": 99.512849,
+                "sd": 0.53872
               },
               "simple_regret": {
-                "mean": 0.176956,
-                "sd": 0.188146
+                "mean": 0.449052,
+                "sd": 0.560107
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2837,33 +3671,58 @@
                 "sd": 0.0
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 6,
+            "seeds_worse_than_greedy": 3,
+            "seeds_tied": 1,
+            "mean_auc_regret_difference": -0.436461,
+            "p_value": 0.507812,
+            "beats_greedy": false
+          }
         },
         "tr_conformal_ei": {
           "method": "tr_conformal_ei",
           "final_best_so_far": {
-            "mean": 99.278257,
-            "sd": 0.898131
+            "mean": 98.932459,
+            "sd": 1.959996
           },
           "final_simple_regret": {
-            "mean": 0.625181,
-            "sd": 0.814619
+            "mean": 1.029442,
+            "sd": 1.949738
           },
           "final_cumulative_ood_fraction": {
             "mean": 0.0,
             "sd": 0.0
+          },
+          "auc_simple_regret": {
+            "mean": 3.280127,
+            "sd": 2.810126
+          },
+          "first_hit_round_censored": {
+            "mean": 6.1,
+            "sd": 1.595131
+          },
+          "n_seeds_reached_pool_optimum": 4,
+          "cumulative_top1pct_hits": {
+            "mean": 6.1,
+            "sd": 3.107339
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 13.3,
+            "sd": 6.896859
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 96.404499,
-                "sd": 4.22185
+                "mean": 93.209186,
+                "sd": 5.352528
               },
               "simple_regret": {
-                "mean": 3.498938,
-                "sd": 4.277567
+                "mean": 6.752716,
+                "sd": 5.346344
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2878,12 +3737,12 @@
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 98.382502,
-                "sd": 1.296023
+                "mean": 95.104813,
+                "sd": 5.082648
               },
               "simple_regret": {
-                "mean": 1.520935,
-                "sd": 1.314852
+                "mean": 4.857089,
+                "sd": 5.08642
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2898,12 +3757,12 @@
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 98.594306,
-                "sd": 1.321042
+                "mean": 96.639947,
+                "sd": 4.137807
               },
               "simple_regret": {
-                "mean": 1.309132,
-                "sd": 1.322447
+                "mean": 3.321955,
+                "sd": 4.126725
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2918,12 +3777,12 @@
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 98.97412,
-                "sd": 0.829911
+                "mean": 97.893222,
+                "sd": 2.234586
               },
               "simple_regret": {
-                "mean": 0.929317,
-                "sd": 0.781648
+                "mean": 2.06868,
+                "sd": 2.189911
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2938,12 +3797,12 @@
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 99.005466,
-                "sd": 0.864987
+                "mean": 98.311024,
+                "sd": 2.095276
               },
               "simple_regret": {
-                "mean": 0.897972,
-                "sd": 0.814677
+                "mean": 1.650878,
+                "sd": 2.098256
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2958,12 +3817,12 @@
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 99.278257,
-                "sd": 0.898131
+                "mean": 98.932459,
+                "sd": 1.959996
               },
               "simple_regret": {
-                "mean": 0.625181,
-                "sd": 0.814619
+                "mean": 1.029442,
+                "sd": 1.949738
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -2974,307 +3833,544 @@
                 "sd": 0.0
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 2,
+            "seeds_worse_than_greedy": 8,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": 1.799744,
+            "p_value": 0.109375,
+            "beats_greedy": false
+          }
+        },
+        "tr_plate_qei": {
+          "method": "tr_plate_qei",
+          "final_best_so_far": {
+            "mean": 99.639186,
+            "sd": 0.238077
+          },
+          "final_simple_regret": {
+            "mean": 0.322716,
+            "sd": 0.263607
+          },
+          "final_cumulative_ood_fraction": {
+            "mean": 0.0,
+            "sd": 0.0
+          },
+          "auc_simple_regret": {
+            "mean": 1.052324,
+            "sd": 0.378068
+          },
+          "first_hit_round_censored": {
+            "mean": 6.6,
+            "sd": 0.966092
+          },
+          "n_seeds_reached_pool_optimum": 2,
+          "cumulative_top1pct_hits": {
+            "mean": 15.7,
+            "sd": 3.88873
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 32.1,
+            "sd": 5.3427
+          },
+          "rounds": [
+            {
+              "round": 1,
+              "n_acquired_total": 8,
+              "best_so_far": {
+                "mean": 96.900747,
+                "sd": 1.794212
+              },
+              "simple_regret": {
+                "mean": 3.061154,
+                "sd": 1.771024
+              },
+              "round_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              }
+            },
+            {
+              "round": 2,
+              "n_acquired_total": 16,
+              "best_so_far": {
+                "mean": 98.603296,
+                "sd": 0.66401
+              },
+              "simple_regret": {
+                "mean": 1.358606,
+                "sd": 0.638136
+              },
+              "round_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              }
+            },
+            {
+              "round": 3,
+              "n_acquired_total": 24,
+              "best_so_far": {
+                "mean": 99.163763,
+                "sd": 0.612803
+              },
+              "simple_regret": {
+                "mean": 0.798138,
+                "sd": 0.615703
+              },
+              "round_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              }
+            },
+            {
+              "round": 4,
+              "n_acquired_total": 32,
+              "best_so_far": {
+                "mean": 99.542633,
+                "sd": 0.26924
+              },
+              "simple_regret": {
+                "mean": 0.419269,
+                "sd": 0.305729
+              },
+              "round_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              }
+            },
+            {
+              "round": 5,
+              "n_acquired_total": 40,
+              "best_so_far": {
+                "mean": 99.60784,
+                "sd": 0.203405
+              },
+              "simple_regret": {
+                "mean": 0.354062,
+                "sd": 0.2384
+              },
+              "round_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              }
+            },
+            {
+              "round": 6,
+              "n_acquired_total": 48,
+              "best_so_far": {
+                "mean": 99.639186,
+                "sd": 0.238077
+              },
+              "simple_regret": {
+                "mean": 0.322716,
+                "sd": 0.263607
+              },
+              "round_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              },
+              "cumulative_ood_fraction": {
+                "mean": 0.0,
+                "sd": 0.0
+              }
+            }
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 6,
+            "seeds_worse_than_greedy": 4,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": -0.428058,
+            "p_value": 0.753906,
+            "beats_greedy": false
+          }
         },
         "gp_ei": {
           "method": "gp_ei",
           "final_best_so_far": {
-            "mean": 96.618391,
-            "sd": 7.432468
+            "mean": 95.814112,
+            "sd": 5.872753
           },
           "final_simple_regret": {
-            "mean": 3.285047,
-            "sd": 7.4735
+            "mean": 4.14779,
+            "sd": 5.889959
           },
           "final_cumulative_ood_fraction": {
-            "mean": 0.127083,
-            "sd": 0.049545
+            "mean": 0.1,
+            "sd": 0.073362
+          },
+          "auc_simple_regret": {
+            "mean": 7.287278,
+            "sd": 6.554251
+          },
+          "first_hit_round_censored": {
+            "mean": 6.4,
+            "sd": 1.074968
+          },
+          "n_seeds_reached_pool_optimum": 3,
+          "cumulative_top1pct_hits": {
+            "mean": 4.6,
+            "sd": 3.306559
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 13.5,
+            "sd": 9.846037
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 89.355896,
-                "sd": 10.945499
+                "mean": 85.96897,
+                "sd": 10.974977
               },
               "simple_regret": {
-                "mean": 10.547542,
-                "sd": 11.008683
+                "mean": 13.992932,
+                "sd": 11.011891
               },
               "round_ood_fraction": {
-                "mean": 0.25,
-                "sd": 0.102062
+                "mean": 0.1875,
+                "sd": 0.25173
               },
               "cumulative_ood_fraction": {
-                "mean": 0.25,
-                "sd": 0.102062
+                "mean": 0.1875,
+                "sd": 0.25173
               }
             },
             {
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 92.550894,
-                "sd": 9.560293
+                "mean": 91.587483,
+                "sd": 8.042303
               },
               "simple_regret": {
-                "mean": 7.352543,
-                "sd": 9.628063
+                "mean": 8.374418,
+                "sd": 8.063363
               },
               "round_ood_fraction": {
-                "mean": 0.15,
-                "sd": 0.079057
+                "mean": 0.1375,
+                "sd": 0.308727
               },
               "cumulative_ood_fraction": {
-                "mean": 0.2,
-                "sd": 0.049301
+                "mean": 0.1625,
+                "sd": 0.186804
               }
             },
             {
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 95.213835,
-                "sd": 7.012733
+                "mean": 93.682323,
+                "sd": 5.982825
               },
               "simple_regret": {
-                "mean": 4.689603,
-                "sd": 7.064521
+                "mean": 6.279579,
+                "sd": 6.014733
               },
               "round_ood_fraction": {
-                "mean": 0.1,
-                "sd": 0.114867
+                "mean": 0.05,
+                "sd": 0.087401
               },
               "cumulative_ood_fraction": {
-                "mean": 0.166667,
-                "sd": 0.043921
+                "mean": 0.125,
+                "sd": 0.117851
               }
             },
             {
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 95.953447,
-                "sd": 7.290672
+                "mean": 94.238617,
+                "sd": 6.189045
               },
               "simple_regret": {
-                "mean": 3.949991,
-                "sd": 7.329682
+                "mean": 5.723284,
+                "sd": 6.21611
               },
               "round_ood_fraction": {
                 "mean": 0.125,
-                "sd": 0.144338
+                "sd": 0.204124
               },
               "cumulative_ood_fraction": {
-                "mean": 0.15625,
-                "sd": 0.0625
+                "mean": 0.125,
+                "sd": 0.084625
               }
             },
             {
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 96.587045,
-                "sd": 7.417267
+                "mean": 94.756235,
+                "sd": 6.407457
               },
               "simple_regret": {
-                "mean": 3.316392,
-                "sd": 7.458833
+                "mean": 5.205666,
+                "sd": 6.430196
               },
               "round_ood_fraction": {
-                "mean": 0.075,
-                "sd": 0.06455
+                "mean": 0.05,
+                "sd": 0.087401
               },
               "cumulative_ood_fraction": {
-                "mean": 0.14,
-                "sd": 0.057975
+                "mean": 0.11,
+                "sd": 0.064765
               }
             },
             {
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 96.618391,
-                "sd": 7.432468
+                "mean": 95.814112,
+                "sd": 5.872753
               },
               "simple_regret": {
-                "mean": 3.285047,
-                "sd": 7.4735
+                "mean": 4.14779,
+                "sd": 5.889959
               },
               "round_ood_fraction": {
-                "mean": 0.0625,
-                "sd": 0.121478
+                "mean": 0.05,
+                "sd": 0.158114
               },
               "cumulative_ood_fraction": {
-                "mean": 0.127083,
-                "sd": 0.049545
+                "mean": 0.1,
+                "sd": 0.073362
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 1,
+            "seeds_worse_than_greedy": 9,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": 5.806896,
+            "p_value": 0.021484,
+            "beats_greedy": false
+          }
         },
         "lightgbm_cqr_ucb": {
           "method": "lightgbm_cqr_ucb",
           "final_best_so_far": {
-            "mean": 99.795915,
-            "sd": 0.316961
+            "mean": 99.164288,
+            "sd": 0.856998
           },
           "final_simple_regret": {
-            "mean": 0.107522,
-            "sd": 0.174097
+            "mean": 0.797614,
+            "sd": 0.887383
           },
           "final_cumulative_ood_fraction": {
-            "mean": 0.1625,
-            "sd": 0.158297
+            "mean": 0.370833,
+            "sd": 0.249188
+          },
+          "auc_simple_regret": {
+            "mean": 1.875894,
+            "sd": 1.870342
+          },
+          "first_hit_round_censored": {
+            "mean": 5.0,
+            "sd": 2.708013
+          },
+          "n_seeds_reached_pool_optimum": 4,
+          "cumulative_top1pct_hits": {
+            "mean": 9.7,
+            "sd": 3.301515
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 23.1,
+            "sd": 6.136412
           },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 98.209222,
-                "sd": 1.93052
+                "mean": 96.029854,
+                "sd": 3.773862
               },
               "simple_regret": {
-                "mean": 1.694215,
-                "sd": 1.999299
+                "mean": 3.932048,
+                "sd": 3.815801
               },
               "round_ood_fraction": {
-                "mean": 0.3875,
-                "sd": 0.392862
+                "mean": 0.6375,
+                "sd": 0.388417
               },
               "cumulative_ood_fraction": {
-                "mean": 0.3875,
-                "sd": 0.392862
+                "mean": 0.6375,
+                "sd": 0.388417
               }
             },
             {
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 98.991526,
-                "sd": 1.403303
+                "mean": 97.908938,
+                "sd": 2.32743
               },
               "simple_regret": {
-                "mean": 0.911911,
-                "sd": 1.439339
+                "mean": 2.052964,
+                "sd": 2.361395
               },
               "round_ood_fraction": {
-                "mean": 0.1375,
-                "sd": 0.199391
+                "mean": 0.4625,
+                "sd": 0.456626
               },
               "cumulative_ood_fraction": {
-                "mean": 0.2625,
-                "sd": 0.261539
+                "mean": 0.55,
+                "sd": 0.347111
               }
             },
             {
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 99.34454,
-                "sd": 0.6316
+                "mean": 98.020263,
+                "sd": 2.301492
               },
               "simple_regret": {
-                "mean": 0.558897,
-                "sd": 0.65239
+                "mean": 1.941639,
+                "sd": 2.333817
               },
               "round_ood_fraction": {
-                "mean": 0.175,
-                "sd": 0.197203
+                "mean": 0.4,
+                "sd": 0.4241
               },
               "cumulative_ood_fraction": {
-                "mean": 0.233333,
-                "sd": 0.210819
+                "mean": 0.5,
+                "sd": 0.333912
               }
             },
             {
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 99.509809,
-                "sd": 0.436676
+                "mean": 98.318534,
+                "sd": 2.122934
               },
               "simple_regret": {
-                "mean": 0.393628,
-                "sd": 0.42652
+                "mean": 1.643368,
+                "sd": 2.152078
               },
               "round_ood_fraction": {
-                "mean": 0.1625,
-                "sd": 0.243313
+                "mean": 0.2,
+                "sd": 0.258199
               },
               "cumulative_ood_fraction": {
-                "mean": 0.215625,
-                "sd": 0.19734
+                "mean": 0.425,
+                "sd": 0.284205
               }
             },
             {
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 99.656233,
-                "sd": 0.410244
+                "mean": 99.074168,
+                "sd": 0.937423
               },
               "simple_regret": {
-                "mean": 0.247204,
-                "sd": 0.357933
+                "mean": 0.887734,
+                "sd": 0.969223
               },
               "round_ood_fraction": {
-                "mean": 0.0125,
-                "sd": 0.039528
+                "mean": 0.275,
+                "sd": 0.35746
               },
               "cumulative_ood_fraction": {
-                "mean": 0.175,
-                "sd": 0.160295
+                "mean": 0.395,
+                "sd": 0.27558
               }
             },
             {
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 99.795915,
-                "sd": 0.316961
+                "mean": 99.164288,
+                "sd": 0.856998
               },
               "simple_regret": {
-                "mean": 0.107522,
-                "sd": 0.174097
+                "mean": 0.797614,
+                "sd": 0.887383
               },
               "round_ood_fraction": {
-                "mean": 0.1,
-                "sd": 0.184466
+                "mean": 0.25,
+                "sd": 0.412479
               },
               "cumulative_ood_fraction": {
-                "mean": 0.1625,
-                "sd": 0.158297
+                "mean": 0.370833,
+                "sd": 0.249188
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 5,
+            "seeds_worse_than_greedy": 5,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": 0.395512,
+            "p_value": 1.0,
+            "beats_greedy": false
+          }
         },
         "lightgbm_cqr_tr_ucb": {
           "method": "lightgbm_cqr_tr_ucb",
           "final_best_so_far": {
-            "mean": 99.802657,
-            "sd": 0.31348
+            "mean": 99.508107,
+            "sd": 0.401088
           },
           "final_simple_regret": {
-            "mean": 0.10078,
-            "sd": 0.163305
+            "mean": 0.453795,
+            "sd": 0.429854
           },
           "final_cumulative_ood_fraction": {
             "mean": 0.0,
             "sd": 0.0
           },
+          "auc_simple_regret": {
+            "mean": 1.588554,
+            "sd": 1.475872
+          },
+          "first_hit_round_censored": {
+            "mean": 5.7,
+            "sd": 2.311805
+          },
+          "n_seeds_reached_pool_optimum": 3,
+          "cumulative_top1pct_hits": {
+            "mean": 11.4,
+            "sd": 3.565265
+          },
+          "cumulative_top3pct_hits": {
+            "mean": 24.9,
+            "sd": 4.254409
+          },
           "rounds": [
             {
               "round": 1,
               "n_acquired_total": 8,
               "best_so_far": {
-                "mean": 98.604605,
-                "sd": 1.404605
+                "mean": 97.237651,
+                "sd": 1.869389
               },
               "simple_regret": {
-                "mean": 1.298832,
-                "sd": 1.469139
+                "mean": 2.724251,
+                "sd": 1.926315
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -3289,12 +4385,12 @@
               "round": 2,
               "n_acquired_total": 16,
               "best_so_far": {
-                "mean": 99.414788,
-                "sd": 0.60822
+                "mean": 97.86851,
+                "sd": 1.976881
               },
               "simple_regret": {
-                "mean": 0.488649,
-                "sd": 0.617699
+                "mean": 2.093391,
+                "sd": 2.017606
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -3309,12 +4405,12 @@
               "round": 3,
               "n_acquired_total": 24,
               "best_so_far": {
-                "mean": 99.452876,
-                "sd": 0.633824
+                "mean": 98.023717,
+                "sd": 2.054292
               },
               "simple_regret": {
-                "mean": 0.450561,
-                "sd": 0.636538
+                "mean": 1.938185,
+                "sd": 2.090373
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -3329,12 +4425,12 @@
               "round": 4,
               "n_acquired_total": 32,
               "best_so_far": {
-                "mean": 99.733223,
-                "sd": 0.299167
+                "mean": 98.607665,
+                "sd": 1.796508
               },
               "simple_regret": {
-                "mean": 0.170214,
-                "sd": 0.181103
+                "mean": 1.354237,
+                "sd": 1.824159
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -3349,12 +4445,12 @@
               "round": 5,
               "n_acquired_total": 40,
               "best_so_far": {
-                "mean": 99.802657,
-                "sd": 0.31348
+                "mean": 98.994435,
+                "sd": 1.611146
               },
               "simple_regret": {
-                "mean": 0.10078,
-                "sd": 0.163305
+                "mean": 0.967467,
+                "sd": 1.631922
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -3369,12 +4465,12 @@
               "round": 6,
               "n_acquired_total": 48,
               "best_so_far": {
-                "mean": 99.802657,
-                "sd": 0.31348
+                "mean": 99.508107,
+                "sd": 0.401088
               },
               "simple_regret": {
-                "mean": 0.10078,
-                "sd": 0.163305
+                "mean": 0.453795,
+                "sd": 0.429854
               },
               "round_ood_fraction": {
                 "mean": 0.0,
@@ -3385,7 +4481,15 @@
                 "sd": 0.0
               }
             }
-          ]
+          ],
+          "paired_sign_test_vs_greedy_auc_regret": {
+            "seeds_better_than_greedy": 5,
+            "seeds_worse_than_greedy": 5,
+            "seeds_tied": 0,
+            "mean_auc_regret_difference": 0.108172,
+            "p_value": 1.0,
+            "beats_greedy": false
+          }
         }
       }
     }

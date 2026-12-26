@@ -22,13 +22,22 @@ def build_readme_text() -> str:
     reg_mod = _load_mod("_reg_mod", "scripts/benchmark_registry.py")
     camp_mod = _load_mod("_camp_mod", "scripts/benchmark_campaign.py")
     r13_mod = _load_mod("_r13_mod", "scripts/benchmark_r13_squeeze.py")
+    sel_mod = _load_mod("_sel_mod", "scripts/benchmark_conformal_selection.py")
+    qcov_mod = _load_mod("_qcov_mod", "scripts/benchmark_query_coverage.py")
+    formal_mod = _load_mod("_formal_mod", "benchmarks/formal_molecular_discovery_bench.py")
     reg_payload = json.loads((REPO_ROOT / "results" / "registry_benchmark.json").read_text(encoding="utf-8"))
     camp_payload = json.loads((REPO_ROOT / "results" / "campaign_benchmark.json").read_text(encoding="utf-8"))
     r13_payload = json.loads((REPO_ROOT / "results" / "r13_batch_qei_squeeze.json").read_text(encoding="utf-8"))
+    sel_payload = json.loads((REPO_ROOT / "results" / "conformal_selection_power.json").read_text(encoding="utf-8"))
+    qcov_payload = json.loads((REPO_ROOT / "results" / "query_coverage_campaign.json").read_text(encoding="utf-8"))
+    formal_payload = json.loads((REPO_ROOT / "results" / "formal_molecular_discovery.json").read_text(encoding="utf-8"))
 
     reg_md = reg_mod.render_registry_markdown(reg_payload)
     camp_md = camp_mod.render_campaign_markdown(camp_payload)
     r13_md = r13_mod.render_r13_squeeze_markdown(r13_payload)
+    sel_md = sel_mod.render_conformal_selection_markdown(sel_payload)
+    qcov_md = qcov_mod.render_query_coverage_markdown(qcov_payload)
+    formal_md = formal_mod.render_formal_discovery_markdown(formal_payload)
     demo_txt = (REPO_ROOT / "demo" / "output.txt").read_text(encoding="utf-8").rstrip()
 
     h2h_r = reg_payload["esol_delaney_20seed_head_to_head"]["random"]
@@ -97,6 +106,8 @@ Initialized in `41dae77` (`2026-11-18`) with `demo/conformal_trust.py`, referenc
 lab-decide/
 ├── .github/workflows/
 │   └── demo.yml                      # CI: Python+RDKit+LightGBM, no-RDKit job, and Lean 4.36.0 #print axioms job
+├── benchmarks/
+│   └── formal_molecular_discovery_bench.py  # Formal chemistry pre-kernel vs unguided random & surrogate UCB
 ├── community_extensions/             # Mondrian-ACI drift calibrator & stepped annular Chem-RRT explorer
 ├── demo/
 │   ├── calisol_conformal.py          # CALiSol-23 publication-DOI conformal & kernel-support benchmark
@@ -104,23 +115,31 @@ lab-decide/
 │   └── output.txt                    # Deterministic reference stdout capture on ESOL (CPU)
 ├── docs/
 │   ├── ARCHITECTURE_AND_HISTORY.md   # Deep technical profile (Object, Data, Model, Training, History)
+│   ├── FORMAL_MOLECULAR_DISCOVERY.md # Lean-aligned formal chemistry pre-kernel & Try-Again@5 explorer
+│   ├── JEPA_COUNTERFACTUAL_DOE_WORLD_MODEL.md  # CampaignJEPA world model, dual-null DOE & latent CEM
 │   └── SDL_CAMPAIGN_LOG_PIPELINE.md  # Pipeline 6: SDL closed-loop campaign log QC, causal prefix & replay
 ├── lean/
 │   ├── AuditAxioms.lean              # Compile-time #print axioms audit across all 23 theorems
 │   └── LabDecideLean.lean            # Lean 4 formalization of finite-sample conformal & frontier guards
-├── results/
+├── results/                          # Every file here is rendered into this README by scripts/sync_readme.py
 │   ├── campaign_benchmark.json       # Committed 10-seed sequential BO campaign benchmark (real_csv)
+│   ├── conformal_selection_power.json  # Committed BH conformal plate-selection power & realized FDR
+│   ├── formal_molecular_discovery.json # Committed formal chemistry pre-kernel discovery benchmark
+│   ├── query_coverage_campaign.json  # Committed query coverage of acquired picks (FCS & selection-aware arms)
 │   ├── r13_batch_qei_squeeze.json    # Committed bit-packed Tanimoto gate & B=8 plate qEI benchmark
 │   └── registry_benchmark.json       # Committed 11-dataset + 20-seed Delaney head-to-head benchmark (real_csv)
 ├── scripts/
 │   ├── benchmark_campaign.py         # Multi-round closed-loop BO benchmark (GP-EI, LightGBM+CQR, TrustRegionAdvisor)
+│   ├── benchmark_conformal_selection.py  # Jin-Candes conformal p-values, BH shortlist power & realized FDR
+│   ├── benchmark_query_coverage.py   # Query coverage, FCS intervals & selection-aware calibration arms
 │   ├── benchmark_r13_squeeze.py      # Vectorized Tanimoto gate throughput & 10-seed B=8 BatchPlateAdvisor runner
 │   ├── benchmark_registry.py         # 11-dataset multi-seed conformal, Delaney head-to-head & encoding ablations
 │   ├── check_lean_axioms.py          # Lean 4 #print axioms verifier (zero sorryAx / custom axioms)
 │   ├── fetch_open_datasets.py        # On-demand atomic downloader, live URL checker & calibrator
 │   ├── fetch_sdl_campaign_logs.py    # SHA-256 Zenodo SDL campaign log fetcher & compact CC-BY-4.0 exporter
-│   └── sync_readme.py                # Deterministic README table synchronizer & drift checker
+│   └── sync_readme.py                # Deterministic README table synchronizer & drift checker (CI `--check`)
 ├── src/lab_decide/                   # Installable package & SHA-pinned ESOL reference asset
+│   └── selection.py                  # Conformal selection, query coverage, FCS & selection-aware calibration
 ├── tests/                            # Offline pytest suite (with RDKit & without RDKit)
 ├── autolab_wire.py                   # L6 Auto-Lab 15-repository wire node (process_packet)
 ├── .gitignore                        # Excludes downloaded data/ & build caches
@@ -144,6 +163,10 @@ lab-decide --dataset aqsoldb --offline --allow-synthetic --json
 python scripts/fetch_open_datasets.py --all
 python scripts/benchmark_registry.py --seeds 5 --print-markdown
 python scripts/benchmark_campaign.py --seeds 10 --rounds 6 --batch-size 8 --print-markdown
+python scripts/benchmark_conformal_selection.py --seeds 10 --print-markdown
+python scripts/benchmark_query_coverage.py --seeds 10 --print-markdown
+python benchmarks/formal_molecular_discovery_bench.py --seeds 6
+python scripts/sync_readme.py --check
 python -m lab_decide.campaign_log_pipeline
 lab-decide --export-schema decision_envelope.schema.json
 ```
@@ -161,6 +184,12 @@ Output (`demo/output.txt`, deterministic 6-descriptor no-RDKit compatible CPU ca
 {camp_md}
 
 {r13_md}
+
+{qcov_md}
+
+{sel_md}
+
+{formal_md}
 
 ## Datasets
 
