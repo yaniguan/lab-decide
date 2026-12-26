@@ -784,3 +784,37 @@ def test_issue_29_cqr_r_crossing_guard_small_alpha_asymmetric_bo_and_calisol() -
     assert math.isfinite(cal_cqrr["winkler_in"])
     assert cal_cqrr["cov_in"] >= 0.85
 
+
+def test_conformal_assumption_provenance_protoir_v1_alignment() -> None:
+    import sys
+
+    sys.path.insert(0, str(REPO_ROOT))
+    from community_extensions.mondrian_drift_conformal import (
+        ACIIntervalPrediction,
+        build_conformal_provenance,
+    )
+
+    p_static = ACIIntervalPrediction(
+        scaffold_id="aryl_amide",
+        point_pred=-2.1,
+        lower=-2.8,
+        upper=-1.4,
+        alpha_used=0.10,
+        abstained=False,
+        n_calib_bucket=40,
+    )
+    prov_static = build_conformal_provenance(p_static, exchangeability_assumed=True, alpha_target=0.10)
+    assert prov_static.provenance_kind == "EMPIRICAL_ORACLE"
+    assert prov_static.assumption_tag == "static_exchangeability_assumed"
+    assert prov_static.exchangeability_assumed is True
+    assert prov_static.finite_sample_rank_valid is True
+
+    prov_aci = build_conformal_provenance(p_static, exchangeability_assumed=False)
+    assert prov_aci.assumption_tag == "online_aci_drift_adapted"
+
+    p_abs = ACIIntervalPrediction("cold", 0.0, -15.0, 1.75, 0.10, True, 3)
+    prov_abs = build_conformal_provenance(p_abs)
+    assert prov_abs.abstained is True
+    assert prov_abs.finite_sample_rank_valid is False
+    assert prov_abs.assumption_tag == "insufficient_calibration_support_abstained"
+
